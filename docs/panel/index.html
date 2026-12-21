@@ -115,6 +115,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .fld{display:grid;gap:4px;margin:0;font-size:14px;color:var(--mute)}
 .fld em{color:var(--hi);font-style:normal}
 @media(max-width:600px){.opt .og{grid-template-columns:minmax(0,1fr)}}
+.srch{position:relative}
+.srch svg{position:absolute;left:12px;top:50%;width:20px;height:20px;translate:0 -50%;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.srch input{padding-left:42px}
 .cv{font-size:13px;color:var(--mute);margin:-2px 0 6px}
 .cv b{color:var(--ink)}
 .lst .it{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:center}
@@ -195,6 +198,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <h2>Registrar una venta</h2>
     <form id="vf" novalidate>
       <div class="form">
+        <div class="wide"><label for="vQ">Buscar producto</label><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="vQ" type="search" placeholder="Escribe el nombre: iPhone 16, funda, AirPods…" autocomplete="off"></div></div>
         <div class="wide"><label for="vProd">Producto</label><select id="vProd"></select></div>
         <div><label for="vOpt">Opción</label><select id="vOpt"></select></div>
         <div><label for="vCol">Color</label><select id="vCol"></select></div>
@@ -215,7 +219,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
 <section id="t-inventario" hidden>
   <div class="bar2">
-    <input id="iq" type="search" placeholder="Buscar producto" aria-label="Buscar producto">
+    <div class="srch" style="flex:1;max-width:360px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="iq" type="search" placeholder="Buscar producto" aria-label="Buscar producto" style="max-width:none"></div>
     <button class="btn" id="newP" type="button">Agregar producto</button>
   </div>
   <div id="editor" hidden class="box"></div>
@@ -227,7 +231,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
 <section id="t-ventas" hidden>
   <div class="bar2">
-    <input id="sq" type="search" placeholder="Buscar por producto, cliente o pago" aria-label="Buscar ventas">
+    <div class="srch" style="flex:1;max-width:360px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="sq" type="search" placeholder="Buscar por producto, cliente o pago" aria-label="Buscar ventas" style="max-width:none"></div>
     <button class="btn ghost" id="csv" type="button">Copiar para Excel</button>
     <span class="sub" id="csvMsg" role="status"></span>
   </div>
@@ -400,10 +404,12 @@ $('#per').addEventListener('click', e => { const b = e.target.closest('button');
 /* ---------- registrar venta ---------- */
 $('#vMet').innerHTML = METODOS.map(m => `<option>${m}</option>`).join('');
 $('#vFecha').value = today();
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function fillProd(){
-  const cur = $('#vProd').value;
-  $('#vProd').innerHTML = prods.length ? prods.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} · ${+p.stock} en stock</option>`).join('') : '<option value="">No hay productos</option>';
-  if (prods.some(p => p.id === cur)) $('#vProd').value = cur; else fillOpts();
+  const cur = $('#vProd').value, q = norm($('#vQ').value).trim();
+  const list = prods.filter(p => !q || q.split(/\s+/).every(w => norm(p.nombre + ' ' + (CAT[p.cat] || '')).includes(w)));
+  $('#vProd').innerHTML = list.length ? list.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} · ${+p.stock} en stock</option>`).join('') : `<option value="">${prods.length ? 'Ningún producto coincide con la búsqueda' : 'No hay productos'}</option>`;
+  if (list.some(p => p.id === cur)) $('#vProd').value = cur; else fillOpts();
 }
 function fillOpts(){
   const p = P($('#vProd').value);
@@ -420,6 +426,7 @@ function calc(){
   $('#vStock').textContent = p ? `Quedan ${p.stock} en stock` : '';
 }
 $('#vProd').addEventListener('change', fillOpts);
+$('#vQ').addEventListener('input', fillProd);
 $('#vOpt').addEventListener('change', setPrice);
 $('#vQty').addEventListener('input', calc);
 $('#vPrice').addEventListener('input', calc);
