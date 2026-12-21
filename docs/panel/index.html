@@ -205,7 +205,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <div><label for="vOpt">Opción</label><select id="vOpt"></select></div>
         <div><label for="vCol">Color</label><select id="vCol"></select></div>
         <div><label for="vQty">Cantidad</label><input id="vQty" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
-        <div><label for="vPrice">Precio unitario (COP)</label><input id="vPrice" type="number" min="0" step="1000" inputmode="numeric"></div>
+        <div><label for="vPrice">Precio unitario (COP)</label><input id="vPrice" type="text" inputmode="numeric" class="money" autocomplete="off"></div>
         <div><label for="vMet">Método de pago</label><select id="vMet"></select></div>
         <div><label for="vFecha">Fecha</label><input id="vFecha" type="date"></div>
         <div><label for="vCli">Cliente (opcional)</label><input id="vCli" type="text" autocomplete="off"></div>
@@ -296,6 +296,16 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hexOk = h => /^#[0-9a-f]{3,8}$/i.test(h || '') ? h : '#cccccc';
 const urlOk = u => /^https:\/\//.test(u || '') ? u : '';
+const num = v => +String(v ?? '').replace(/\D/g, '') || 0;
+const miles = v => { const n = num(v); return n ? n.toLocaleString('es-CO') : ''; };
+// Campos de pesos con puntos de miles mientras se escribe
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.classList?.contains('money')) return;
+  const pos = t.selectionStart ?? t.value.length, dig = t.value.slice(0, pos).replace(/\D/g, '').length;
+  t.value = miles(t.value);
+  let i = 0, c = 0; while (i < t.value.length && c < dig){ if (/\d/.test(t.value[i])) c++; i++; }
+  t.setSelectionRange(i, i);
+});
 const cop = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(+n || 0)).toLocaleString('es-CO');
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const today = () => ymd(new Date());
@@ -421,10 +431,10 @@ function fillOpts(){
   $('#vCol').innerHTML = p?.colores?.length ? p.colores.map(c => `<option>${esc(c.n)}</option>`).join('') : '<option value="">Sin color</option>';
   setPrice();
 }
-function setPrice(){ const p = P($('#vProd').value), o = p?.opciones?.[+$('#vOpt').value]; $('#vPrice').value = o ? o.precio : ''; calc(); }
+function setPrice(){ const p = P($('#vProd').value), o = p?.opciones?.[+$('#vOpt').value]; $('#vPrice').value = o ? miles(o.precio) : ''; calc(); }
 function calc(){
   const p = P($('#vProd').value), o = p?.opciones?.[+$('#vOpt').value];
-  const q = Math.max(0, +$('#vQty').value || 0), pr = +$('#vPrice').value || 0;
+  const q = Math.max(0, +$('#vQty').value || 0), pr = num($('#vPrice').value);
   $('#vTotal').textContent = cop(q * pr);
   $('#vGan').textContent = cop(q * (pr - costOf(p?.id, o?.n)));
   $('#vStock').textContent = p ? `Quedan ${p.stock} en stock` : '';
@@ -438,7 +448,7 @@ $('#vf').addEventListener('submit', async e => {
   e.preventDefault();
   const msg = $('#vMsg'), say = (t, ok) => { msg.textContent = t; msg.className = 'msg ' + (ok ? 'ok' : 'err'); };
   const p = P($('#vProd').value), o = p?.opciones?.[+$('#vOpt').value];
-  const q = Math.floor(+$('#vQty').value || 0), pr = Math.round(+$('#vPrice').value || 0);
+  const q = Math.floor(+$('#vQty').value || 0), pr = num($('#vPrice').value);
   if (!p || !o) return say('Elige un producto.');
   if (q < 1) return say('La cantidad debe ser al menos 1.');
   if (pr <= 0) return say('Escribe el precio de venta.');
@@ -539,12 +549,12 @@ function renderEditor(){
         <div class="opts">
           ${ed.opciones.map((o,i) => {
             const u = ed.auto_trm ? 'USD' : 'COP', st = ed.auto_trm ? '1' : '1000', im = ed.auto_trm ? 'decimal' : 'numeric';
-            const f = (k, lbl, ph, req) => `<label class="fld"><span>${lbl}${req ? ' <em>*</em>' : ''}</span><input data-o="${i}" data-f="${k}" type="number" min="0" step="${st}" inputmode="${im}" value="${esc(k === 'precio' || k === 'antes' || k === 'costo' ? (+o[k] || '') : o[k])}" placeholder="${ph}"></label>`;
+            const f = (k, lbl, ph, req) => `<label class="fld"><span>${lbl}${req ? ' <em>*</em>' : ''}</span>${ed.auto_trm ? `<input data-o="${i}" data-f="${k}" type="number" min="0" step="any" inputmode="decimal" value="${esc(o[k])}" placeholder="${ph}">` : `<input data-o="${i}" data-f="${k}" type="text" inputmode="numeric" class="money" value="${miles(o[k])}" placeholder="${ph}">`}</label>`;
             return `<div class="opt">
               <div class="oh"><label class="fld"><span>Opción (capacidad, tamaño…)</span><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="Ej. 256 GB"></label><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div>
               <div class="og">${ed.auto_trm
                 ? f('pb', 'Precio antes (USD)', 'Opcional', 0) + f('pa', 'Precio ahora (USD)', 'Ej. 1299', 1) + f('usd', 'Costo (USD)', 'Opcional', 0)
-                : f('antes', 'Precio antes (COP)', 'Opcional', 0) + f('precio', 'Precio ahora (COP)', 'Ej. 5899000', 1) + f('costo', 'Costo (COP)', 'Opcional', 0)}</div>
+                : f('antes', 'Precio antes (COP)', 'Opcional', 0) + f('precio', 'Precio ahora (COP)', 'Ej. 5.899.000', 1) + f('costo', 'Costo (COP)', 'Opcional', 0)}</div>
               ${ed.auto_trm ? `<p class="cv" id="cv${i}">${conv(o)}</p>` : ''}
             </div>`;
           }).join('')}
@@ -567,7 +577,7 @@ function renderEditor(){
 $('#editor').addEventListener('input', e => {
   const t = e.target, d = t.dataset;
   if (d.k) ed[d.k] = t.type === 'checkbox' ? t.checked : 'num' in d ? +t.value || 0 : t.value;
-  if (d.o){ ed.opciones[+d.o][d.f] = ['n','usd','pa','pb'].includes(d.f) ? t.value : +t.value || 0; const cv = document.getElementById('cv' + d.o); if (cv) cv.innerHTML = conv(ed.opciones[+d.o]); }
+  if (d.o){ ed.opciones[+d.o][d.f] = ['n','usd','pa','pb'].includes(d.f) ? t.value : num(t.value); const cv = document.getElementById('cv' + d.o); if (cv) cv.innerHTML = conv(ed.opciones[+d.o]); }
   if (d.c) ed.colores[+d.c][d.f] = t.value;
 });
 $('#editor').addEventListener('change', async e => {
@@ -719,7 +729,7 @@ function renderRetomas(){
   $('#rtList').innerHTML = list.length ? list.map(r => `<article class="rc${r.gestion === 'nueva' ? ' pend' : ''}" data-id="${esc(r.id)}">
     <div class="acts" style="justify-content:space-between"><h3>${esc(r.modelo)}${r.capacidad ? ' · ' + esc(r.capacidad) : ''}</h3><span class="sub">${fechaH(r.creada)}</span></div>
     <dl><dt>Cliente</dt><dd>${esc(r.nombre)}</dd><dt>WhatsApp</dt><dd>${esc(r.telefono)}</dd><dt>Batería</dt><dd>${r.bateria == null ? 'No sabe' : r.bateria + ' %'}</dd><dt>Estado</dt><dd>${esc(r.estado || '—')}</dd>${r.interes ? `<dt>Le interesa</dt><dd>${esc(r.interes)}</dd>` : ''}${r.detalles ? `<dt>Detalles</dt><dd>${esc(r.detalles)}</dd>` : ''}</dl>
-    <div class="two"><div><label>Gestión</label><select data-g>${Object.entries(GEST).map(([k,l]) => `<option value="${k}"${r.gestion === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div><div><label>Oferta (COP)</label><input data-o type="number" min="0" step="10000" inputmode="numeric" value="${r.oferta ?? ''}"></div></div>
+    <div class="two"><div><label>Gestión</label><select data-g>${Object.entries(GEST).map(([k,l]) => `<option value="${k}"${r.gestion === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div><div><label>Oferta (COP)</label><input data-o type="text" inputmode="numeric" class="money" value="${miles(r.oferta)}" placeholder="Ej. 1.500.000"></div></div>
     <div><label>Nota interna</label><input data-n maxlength="500" value="${esc(r.nota || '')}"></div>
     <div class="acts"><a class="btn sm" target="_blank" rel="noopener" href="${esc(waTo(r.telefono))}">Escribirle por WhatsApp</a><button type="button" class="btn ghost sm" data-save>Guardar</button><button type="button" class="btn danger sm" data-del>${armed['rt' + r.id] ? 'Confirmar' : 'Eliminar'}</button><span class="sub" data-m role="status"></span></div>
   </article>`).join('') : '<p class="empty">No hay postulaciones en este filtro.</p>';
@@ -731,7 +741,7 @@ $('#rtList').addEventListener('click', async e => {
   const m = card.querySelector('[data-m]');
   if ('save' in b.dataset){
     const o = card.querySelector('[data-o]').value;
-    const data = {gestion: card.querySelector('[data-g]').value, oferta: o === '' ? null : Math.max(0, Math.round(+o)), nota: card.querySelector('[data-n]').value.trim() || null};
+    const data = {gestion: card.querySelector('[data-g]').value, oferta: o.trim() === '' ? null : num(o), nota: card.querySelector('[data-n]').value.trim() || null};
     b.disabled = true;
     const { error } = await sb.from('retomas').update(data).eq('id', id);
     b.disabled = false;
