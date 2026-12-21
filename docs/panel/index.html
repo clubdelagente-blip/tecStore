@@ -103,6 +103,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
 #editor{margin-top:16px}
 .ed-h{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
 .lst{display:grid;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.seg label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;color:var(--mute);font-size:14px}
+.seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.seg input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px;accent-color:var(--hi)}
+.seg b{display:block;color:var(--ink);font-size:16px}
 .cv{font-size:13px;color:var(--mute);margin:-2px 0 6px}
 .cv b{color:var(--ink)}
 .lst .it{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:center}
@@ -145,7 +150,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <button data-t="vender">Registrar venta</button>
     <button data-t="inventario">Inventario</button>
     <button data-t="ventas">Ventas</button>
-    <button data-t="dolar">Dólar y precios</button>
     <button data-t="retomas">Plan Retoma <span class="badge" id="bRt" hidden></span></button>
     <button data-t="resenas">Reseñas <span class="badge" id="bRv" hidden></span></button>
   </nav>
@@ -342,7 +346,7 @@ async function loadAll(){
 
 /* ---------- pestañas ---------- */
 function go(t){
-  if (!['resumen','vender','inventario','ventas','dolar','retomas','resenas'].includes(t)) t = 'resumen';
+  if (!['resumen','vender','inventario','ventas','retomas','resenas'].includes(t)) t = 'resumen';
   tab = t;
   for (const b of document.querySelectorAll('#tabs button')) b.dataset.t === t ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current');
   for (const s of document.querySelectorAll('#app > section')) s.hidden = s.id !== 't-' + t;
@@ -501,14 +505,19 @@ function renderEditor(){
         </div>
         ${urlOk(ed.foto) ? '' : `<div style="margin-top:10px;max-width:280px"><label for="eArte">Dibujo mientras no haya foto</label><select id="eArte" data-k="arte">${Object.entries(ARTE).map(([k,l]) => `<option value="${k}"${ed.arte === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`}
       </div>
-      <div class="wide"><label class="chk"><input type="checkbox" id="eAuto" data-k="auto_trm" ${ed.auto_trm ? 'checked' : ''}>Precios en dólares (se ajustan solos con la TRM)</label>
-        <p class="sub" style="margin:4px 0 0">${ed.auto_trm ? `Escribe los precios de este equipo en dólares. Se convierten a pesos con la TRM (${cfg.trm?.valor ? 'hoy ' + cop(cfg.trm.valor) : 'aún sin datos'}) y se actualizan solos cada día.` : 'Ahora los precios están en pesos y no cambian. Actívalo para poner los precios de este equipo en dólares y que sigan la TRM.'}</p></div>
+      <div class="wide"><label id="eModoL">¿Cómo se pone el precio?</label>
+        <div class="seg" role="radiogroup" aria-labelledby="eModoL">
+          <label><input type="radio" name="eModo" value="trm" ${ed.auto_trm ? 'checked' : ''}><span><b>Aplicar TRM</b>Precios en dólares que se ajustan solos cada día</span></label>
+          <label><input type="radio" name="eModo" value="manual" ${ed.auto_trm ? '' : 'checked'}><span><b>Precio manual</b>Precios en pesos que solo cambian si tú los cambias</span></label>
+        </div>
+        ${ed.auto_trm ? `<p class="sub" style="margin:8px 0 0">Se convierten a pesos con la TRM${cfg.trm?.valor ? ' (hoy ' + cop(cfg.trm.valor) + ')' : ''} y se actualizan todos los días a las 8:00 a. m.</p>` : ''}
+      </div>
       <div class="wide"><label>Opciones y precios (capacidad, tamaño…)</label>
         <div class="lst">
-          <div class="it hdr"><span>Opción</span><span>Precio ahora (${ed.auto_trm ? 'USD' : 'COP'})</span><span>Precio antes (${ed.auto_trm ? 'USD' : 'COP'})</span><span>Costo (${ed.auto_trm ? 'USD' : 'COP'})</span><span></span></div>
+          <div class="it hdr"><span>Opción</span><span>Precio antes (${ed.auto_trm ? 'USD' : 'COP'})</span><span>Precio ahora (${ed.auto_trm ? 'USD' : 'COP'})</span><span>Costo (${ed.auto_trm ? 'USD' : 'COP'})</span><span></span></div>
           ${ed.opciones.map((o,i) => ed.auto_trm
-            ? `<div class="it"><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="256 GB" aria-label="Nombre de la opción"><input data-o="${i}" data-f="pa" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.pa)}" placeholder="Ej. 1299" aria-label="Precio ahora en dólares"><input data-o="${i}" data-f="pb" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.pb)}" placeholder="Opcional" aria-label="Precio antes en dólares"><input data-o="${i}" data-f="usd" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.usd)}" placeholder="Opcional" aria-label="Costo en dólares"><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div><p class="cv" id="cv${i}">${conv(o)}</p>`
-            : `<div class="it"><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="256 GB" aria-label="Nombre de la opción"><input data-o="${i}" data-f="precio" type="number" min="0" step="1000" inputmode="numeric" value="${+o.precio || ''}" aria-label="Precio ahora en pesos"><input data-o="${i}" data-f="antes" type="number" min="0" step="1000" inputmode="numeric" value="${+o.antes || ''}" placeholder="Opcional" aria-label="Precio antes en pesos"><input data-o="${i}" data-f="costo" type="number" min="0" step="1000" inputmode="numeric" value="${+o.costo || ''}" aria-label="Costo en pesos"><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div>`).join('')}
+            ? `<div class="it"><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="256 GB" aria-label="Nombre de la opción"><input data-o="${i}" data-f="pb" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.pb)}" placeholder="Opcional" aria-label="Precio antes en dólares"><input data-o="${i}" data-f="pa" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.pa)}" placeholder="Ej. 1299" aria-label="Precio ahora en dólares"><input data-o="${i}" data-f="usd" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.usd)}" placeholder="Opcional" aria-label="Costo en dólares"><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div><p class="cv" id="cv${i}">${conv(o)}</p>`
+            : `<div class="it"><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="256 GB" aria-label="Nombre de la opción"><input data-o="${i}" data-f="antes" type="number" min="0" step="1000" inputmode="numeric" value="${+o.antes || ''}" placeholder="Opcional" aria-label="Precio antes en pesos"><input data-o="${i}" data-f="precio" type="number" min="0" step="1000" inputmode="numeric" value="${+o.precio || ''}" placeholder="Ej. 5899000" aria-label="Precio ahora en pesos"><input data-o="${i}" data-f="costo" type="number" min="0" step="1000" inputmode="numeric" value="${+o.costo || ''}" aria-label="Costo en pesos"><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div>`).join('')}
         </div>
         <button type="button" class="btn ghost sm" data-x="addO" style="margin-top:8px">Agregar opción</button>
         <p class="sub" style="margin:8px 0 0">El “precio antes” sale tachado en la tienda con el % de descuento. Déjalo vacío si no hay descuento.</p>
@@ -533,7 +542,8 @@ $('#editor').addEventListener('input', e => {
 });
 $('#editor').addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'eAuto' || t.id === 'eAct'){ ed[t.dataset.k] = t.checked; if (t.id === 'eAuto') renderEditor(); return; }
+  if (t.name === 'eModo'){ ed.auto_trm = t.value === 'trm'; renderEditor(); document.querySelector(`input[name=eModo][value=${t.value}]`)?.focus(); return; }
+  if (t.id === 'eAct'){ ed.activo = t.checked; return; }
   if (t.id === 'eArte'){ ed.arte = t.value; return; }
   if (t.id !== 'eFoto' || !t.files[0]) return;
   const m = $('#fMsg'); m.textContent = 'Subiendo foto…';
