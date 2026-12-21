@@ -1,0 +1,19 @@
+# TecStore.OC
+
+> Tienda de celulares iPhone, AirPods, Apple Watch y accesorios en Fusagasugá (Cundinamarca, Colombia). Ofrece Plan Retoma: el cliente entrega su iPhone actual como parte de pago de uno nuevo. Las compras se hacen por WhatsApp o en la tienda física.
+
+- Dirección: El Encanto, etapa 9, Fusagasugá, Cundinamarca, Colombia
+- WhatsApp: +57 322 382 0821 (https://wa.me/573223820821)
+- Instagram: https://www.instagram.com/tecstore.oc
+- Sitio web: https://tecstore.digital/
+
+## Secciones
+
+- [Tienda](https://tecstore.digital/#tienda): iPhone, AirPods, Apple Watch y accesorios con precios y colores.
+- [Plan Retoma](https://tecstore.digital/#retoma): formulario para postular un iPhone usado como parte de pago y recibir una oferta por WhatsApp.
+- [Reseñas](https://tecstore.digital/#resenas): opiniones de clientes.
+- [Preguntas frecuentes](https://tecstore.digital/#preguntas): ubicación, cómo comprar y cómo funciona el Plan Retoma.
+
+## Nota
+
+TecStore.OC es una tienda independiente, no es una tienda oficial de Apple.

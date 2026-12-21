@@ -3,8 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TecStore.OC</title>
-<meta name="description" content="TecStore.OC en Fusagasugá: iPhone, AirPods, Apple Watch y accesorios. Pide por WhatsApp."><meta name="claude:search" content="Tienda en línea de celulares iPhone, AirPods, Apple Watch y accesorios, con estilo minimalista en blanco, negro y plata. El visitante filtra el catálogo, elige color y capacidad y pide por WhatsApp con un mensaje listo. Incluye ubicación, pasos de compra e Instagram.">
+<title>TecStore.OC | iPhone, AirPods y Apple Watch en Fusagasugá</title>
+<meta name="description" content="Tienda de iPhone en Fusagasugá: iPhone 17, AirPods, Apple Watch y accesorios. Plan Retoma: entrega tu iPhone como parte de pago. Pide por WhatsApp al 322 382 0821.">
+<link rel="canonical" href="https://tecstore.digital/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="img/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TecStore.OC">
+<meta property="og:locale" content="es_CO">
+<meta property="og:url" content="https://tecstore.digital/">
+<meta property="og:title" content="TecStore.OC | iPhone en Fusagasugá con Plan Retoma">
+<meta property="og:description" content="iPhone, AirPods, Apple Watch y accesorios en Fusagasugá. Entrega tu iPhone como parte de pago y estrena. Pide por WhatsApp.">
+<meta property="og:image" content="https://tecstore.digital/img/hero-colores.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Store",
+      "@id": "https://tecstore.digital/#tienda",
+      "name": "TecStore.OC",
+      "description": "Tienda de celulares iPhone, AirPods, Apple Watch y accesorios en Fusagasugá, con Plan Retoma para entregar tu iPhone como parte de pago.",
+      "url": "https://tecstore.digital/",
+      "logo": "https://tecstore.digital/img/logo.png",
+      "image": "https://tecstore.digital/img/hero-colores.png",
+      "telephone": "+57 322 382 0821",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "El Encanto, etapa 9",
+        "addressLocality": "Fusagasugá",
+        "addressRegion": "Cundinamarca",
+        "addressCountry": "CO"
+      },
+      "areaServed": [{"@type": "City", "name": "Fusagasugá"}, {"@type": "AdministrativeArea", "name": "Cundinamarca"}],
+      "sameAs": ["https://www.instagram.com/tecstore.oc"],
+      "knowsAbout": ["iPhone", "AirPods", "Apple Watch", "Accesorios para iPhone", "Plan retoma de iPhone"],
+      "contactPoint": {"@type": "ContactPoint", "telephone": "+57 322 382 0821", "contactType": "sales", "availableLanguage": "es", "url": "https://wa.me/573223820821"}
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://tecstore.digital/#web",
+      "url": "https://tecstore.digital/",
+      "name": "TecStore.OC",
+      "inLanguage": "es-CO",
+      "publisher": {"@id": "https://tecstore.digital/#tienda"}
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "¿Dónde queda TecStore.OC?", "acceptedAnswer": {"@type": "Answer", "text": "Estamos en El Encanto, etapa 9, en Fusagasugá (Cundinamarca). También te atendemos por WhatsApp al 322 382 0821."}},
+        {"@type": "Question", "name": "¿Cómo compro un iPhone en TecStore.OC?", "acceptedAnswer": {"@type": "Answer", "text": "Elige el equipo, el color y la capacidad en la tienda de esta página y toca “Pedir por WhatsApp”. Te confirmamos precio y disponibilidad, y lo recoges en la tienda o acordamos la entrega contigo."}},
+        {"@type": "Question", "name": "¿Cómo funciona el Plan Retoma?", "acceptedAnswer": {"@type": "Answer", "text": "Entregas tu iPhone actual como parte de pago de uno nuevo. Llenas el formulario del Plan Retoma, te enviamos una oferta por WhatsApp y, al revisar el equipo en la tienda, descontamos ese valor del precio del nuevo."}},
+        {"@type": "Question", "name": "¿Qué iPhone reciben en el Plan Retoma?", "acceptedAnswer": {"@type": "Answer", "text": "Puedes postular cualquier iPhone. El valor depende del modelo, la capacidad, la salud de la batería y el estado físico. Si tiene la pantalla o el vidrio roto también puedes postularlo y te decimos cuánto vale."}},
+        {"@type": "Question", "name": "¿Puedo ver el equipo antes de comprarlo?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Puedes verlo en persona en la tienda o pedirnos fotos y video del equipo real por WhatsApp."}},
+        {"@type": "Question", "name": "¿Venden accesorios para iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "Sí: fundas de silicona con MagSafe, vidrios templados, cargadores USB‑C, cables, cargadores MagSafe y AirTag, además de AirPods y Apple Watch."}}
+      ]
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -112,7 +171,64 @@ footer p{margin:0;max-width:70ch}
 .fab svg{width:30px;height:30px;fill:#fff}
 .card .art img{height:170px;width:auto;object-fit:contain;border-radius:12px}
 .card.out .art{opacity:.55}.card.out .tag{color:var(--mute)}
-&
+/* plan retoma */
+.retoma .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:start}
+.retoma .lead{color:#a1a1a6;font-size:19px;max-width:36ch;margin:14px 0 0}
+.retoma ol{list-style:none;counter-reset:r;margin:28px 0 0;padding:0;display:grid;gap:18px}
+.retoma li{counter-increment:r;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;color:#a1a1a6}
+.retoma li::before{content:counter(r);width:44px;height:44px;border-radius:50%;border:1px solid #444;display:grid;place-items:center;font:600 18px "Inter Tight",sans-serif;color:#f5f5f7}
+.retoma li b{display:block;color:#f5f5f7;font-weight:600}
+.retoma .fine{font-size:13px;color:#86868b;margin-top:22px;max-width:44ch}
+.f{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f h3{grid-column:1/-1;font-size:24px}
+.f .w{grid-column:1/-1}
+.f label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:10px 12px}
+.f textarea{min-height:84px;resize:vertical}
+.f input:focus-visible,.f select:focus-visible,.f textarea:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.f .ok{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute)}
+.f .ok input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px}
+.f .btn{justify-content:center;width:100%}
+.f .msg{grid-column:1/-1;margin:0;font-size:15px;min-height:22px}
+.f .msg.err{color:light-dark(#c42b1c,#ff6b5e)}
+.f .done{grid-column:1/-1;display:grid;gap:12px}
+.f .done p{margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media(max-width:860px){.retoma .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.f{grid-template-columns:minmax(0,1fr)}}
+
+/* reseñas */
+.rev{background:var(--soft)}
+.rev .top{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.avg{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--mute)}
+.avg b{font:700 40px/1 "Inter Tight",sans-serif;color:var(--ink)}
+.stars{color:var(--hi);letter-spacing:2px;font-size:18px;white-space:nowrap}
+.stars .o{color:var(--line)}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;margin-top:28px}
+.rcard{background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:8px;margin:0}
+.rcard p{margin:0;font-size:16px}
+.rcard footer{background:none;font-size:14px;color:var(--mute)}
+.rcard footer b{color:var(--ink);font-weight:600}
+.rcols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:28px}
+.rcols .rlist{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.rate{border:0;padding:0;margin:0}
+.rate legend{font-size:14px;color:var(--mute);margin-bottom:4px;padding:0}
+.rate .rs{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px}
+.rate input{position:absolute;opacity:0;width:1px;height:1px}
+.rate label{font-size:34px;line-height:1;color:var(--line);cursor:pointer;margin:0;padding:2px 3px}
+.rate input:checked~label,.rate label:hover,.rate label:hover~label{color:var(--hi)}
+.rate input:focus-visible+label{outline:3px solid var(--hi);outline-offset:1px;border-radius:6px}
+.rempty{color:var(--mute);margin:0}
+@media(max-width:860px){.rcols{grid-template-columns:minmax(0,1fr)}}
+
+/* preguntas */
+.faq .wrap{max-width:860px}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:56px;font:600 19px "Inter Tight",sans-serif}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:400;color:var(--mute);flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0 0 18px;color:var(--mute);max-width:64ch}
 </style>
 </head>
 <body>
@@ -125,7 +241,9 @@ footer p{margin:0;max-width:70ch}
       <a href="#tienda" data-f="audio">AirPods</a>
       <a href="#tienda" data-f="watch">Watch</a>
       <a href="#tienda" data-f="acc">Accesorios</a>
+      <a href="#retoma">Plan Retoma</a>
       <a href="#comprar">Cómo comprar</a>
+      <a href="#resenas">Reseñas</a>
       <a href="#visitanos">Visítanos</a>
     </nav>
     <a class="btn wa" id="headWa" href="https://wa.me/573223820821" target="_blank" rel="noopener">WhatsApp</a>
@@ -191,7 +309,81 @@ footer p{margin:0;max-width:70ch}
       <div><b>Elige</b><p>Escoge el equipo, el color y la capacidad en la tienda de arriba.</p></div>
       <div><b>Escríbenos</b><p>El botón “Pedir por WhatsApp” nos envía tu pedido listo. Te confirmamos precio y disponibilidad.</p></div>
       <div><b>Recíbelo</b><p>Recógelo en la tienda o acordamos la entrega contigo.</p></div>
+      <div><b>Paga con tu iPhone</b><p>Con el <a href="#retoma" style="text-decoration:underline">Plan Retoma</a> entregas tu iPhone actual como parte de pago.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="band dark retoma" id="retoma">
+  <div class="wrap">
+    <div>
+      <h2>Plan Retoma.</h2>
+      <p class="lead">Tu iPhone actual vale. Entrégalo como parte de pago y estrena uno nuevo pagando solo la diferencia.</p>
+      <ol>
+        <li><span><b>Cuéntanos de tu iPhone</b>Llena el formulario con el modelo, la capacidad, la batería y cómo está.</span></li>
+        <li><span><b>Recibe tu oferta</b>Te escribimos por WhatsApp con el valor que te reconocemos por tu equipo.</span></li>
+        <li><span><b>Estrena</b>Traes tu iPhone a la tienda, lo revisamos y descontamos ese valor del nuevo.</span></li>
+      </ol>
+      <p class="fine">La oferta es un estimado y se confirma al revisar el equipo en persona. El valor depende del modelo, la capacidad, la salud de la batería y el estado físico.</p>
+    </div>
+    <form class="f" id="rtForm" novalidate>
+      <h3>Postula tu iPhone</h3>
+      <div><label for="rtModelo">Modelo de tu iPhone</label><select id="rtModelo" required></select></div>
+      <div><label for="rtCap">Capacidad</label><select id="rtCap"><option value="">No sé</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option><option>1 TB</option></select></div>
+      <div><label for="rtBat">Salud de la batería (%)</label><input id="rtBat" type="number" min="0" max="100" inputmode="numeric" placeholder="Ej. 87"></div>
+      <div><label for="rtEstado">Estado</label><select id="rtEstado"><option>Como nuevo</option><option>Rayones leves</option><option>Golpes o rayones visibles</option><option>Pantalla o vidrio roto</option></select></div>
+      <div class="w"><label for="rtDet">Detalles (opcional)</label><textarea id="rtDet" maxlength="500" placeholder="¿Funciona Face ID? ¿Tiene caja? ¿Lo han reparado?"></textarea></div>
+      <div class="w"><label for="rtInt">¿Qué equipo te interesa?</label><select id="rtInt"></select></div>
+      <div><label for="rtNom">Tu nombre</label><input id="rtNom" autocomplete="name" maxlength="60" required></div>
+      <div><label for="rtTel">Tu WhatsApp</label><input id="rtTel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required></div>
+      <div class="hp" aria-hidden="true"><label for="rtWeb">No llenar</label><input id="rtWeb" tabindex="-1" autocomplete="off"></div>
+      <label class="ok w"><input type="checkbox" id="rtOk" required><span>Autorizo a TecStore.OC a usar estos datos solo para contactarme sobre esta solicitud (Ley 1581 de 2012).</span></label>
+      <div class="w"><button class="btn" type="submit" id="rtBtn">Enviar y recibir oferta</button></div>
+      <p class="msg" id="rtMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="band rev" id="resenas">
+  <div class="wrap">
+    <div class="top">
+      <h2>Lo que dicen nuestros clientes.</h2>
+      <div class="avg" id="rvAvg" hidden></div>
+    </div>
+    <div class="rcols">
+      <div class="rlist" id="rvList"><p class="rempty">Cargando reseñas…</p></div>
+      <form class="f" id="rvForm" novalidate style="grid-template-columns:minmax(0,1fr)">
+        <h3>Deja tu reseña</h3>
+        <fieldset class="rate" id="rvRate">
+          <legend>Tu calificación</legend>
+          <div class="rs">
+          <input type="radio" name="rvS" id="rvS5" value="5"><label for="rvS5" title="5 estrellas">★<span class="hp">5 estrellas</span></label>
+          <input type="radio" name="rvS" id="rvS4" value="4"><label for="rvS4" title="4 estrellas">★<span class="hp">4 estrellas</span></label>
+          <input type="radio" name="rvS" id="rvS3" value="3"><label for="rvS3" title="3 estrellas">★<span class="hp">3 estrellas</span></label>
+          <input type="radio" name="rvS" id="rvS2" value="2"><label for="rvS2" title="2 estrellas">★<span class="hp">2 estrellas</span></label>
+          <input type="radio" name="rvS" id="rvS1" value="1"><label for="rvS1" title="1 estrella">★<span class="hp">1 estrella</span></label>
+          </div>
+        </fieldset>
+        <div><label for="rvNom">Tu nombre</label><input id="rvNom" autocomplete="given-name" maxlength="60" required></div>
+        <div><label for="rvProd">¿Qué compraste? (opcional)</label><input id="rvProd" maxlength="80" placeholder="Ej. iPhone 16"></div>
+        <div><label for="rvTxt">Tu experiencia</label><textarea id="rvTxt" maxlength="600" required placeholder="Cuéntanos cómo te fue con tu compra"></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="rvWeb">No llenar</label><input id="rvWeb" tabindex="-1" autocomplete="off"></div>
+        <div><button class="btn" type="submit" id="rvBtn">Enviar reseña</button></div>
+        <p class="msg" id="rvMsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="band faq" id="preguntas">
+  <div class="wrap">
+    <h2 style="margin-bottom:20px">Preguntas frecuentes.</h2>
+    <details><summary>¿Dónde queda TecStore.OC?</summary><p>Estamos en El Encanto, etapa 9, en Fusagasugá (Cundinamarca). También te atendemos por WhatsApp al 322 382 0821.</p></details>
+    <details><summary>¿Cómo compro un iPhone en TecStore.OC?</summary><p>Elige el equipo, el color y la capacidad en la tienda de esta página y toca “Pedir por WhatsApp”. Te confirmamos precio y disponibilidad, y lo recoges en la tienda o acordamos la entrega contigo.</p></details>
+    <details><summary>¿Cómo funciona el Plan Retoma?</summary><p>Entregas tu iPhone actual como parte de pago de uno nuevo. Llenas el formulario del Plan Retoma, te enviamos una oferta por WhatsApp y, al revisar el equipo en la tienda, descontamos ese valor del precio del nuevo.</p></details>
+    <details><summary>¿Qué iPhone reciben en el Plan Retoma?</summary><p>Puedes postular cualquier iPhone. El valor depende del modelo, la capacidad, la salud de la batería y el estado físico. Si tiene la pantalla o el vidrio roto también puedes postularlo y te decimos cuánto vale.</p></details>
+    <details><summary>¿Puedo ver el equipo antes de comprarlo?</summary><p>Sí. Puedes verlo en persona en la tienda o pedirnos fotos y video del equipo real por WhatsApp.</p></details>
+    <details><summary>¿Venden accesorios para iPhone?</summary><p>Sí: fundas de silicona con MagSafe, vidrios templados, cargadores USB‑C, cables, cargadores MagSafe y AirTag, además de AirPods y Apple Watch.</p></details>
   </div>
 </section>
 
@@ -318,6 +510,88 @@ document.addEventListener('click', e => { const a = e.target.closest('a[data-f]'
 addEventListener('claude:export', e => e.detail.setRows('#grid', P.map(p => ({Producto:p.nombre, Categoría:(F.find(f=>f[0]===p.cat)||[,''])[1], Descripción:p.desc, Colores:(p.colores||[]).map(c=>c.n).join(', '), Opciones:(p.opciones||[]).map(o=>`${o.n}: ${cop(o.precio)}`).join(' · '), Disponible: typeof p.stock==='number' ? (p.stock>0?'Sí':'Agotado') : ''}))));
 render();
 
+
+// ---------- Base de datos (escritura pública limitada) ----------
+const DB = window.TS_CONFIG || {};
+const dbPost = (tabla, data) => fetch(DB.url + '/rest/v1/' + tabla, {method: 'POST', headers: {apikey: DB.key, 'Content-Type': 'application/json', Prefer: 'return=minimal'}, body: JSON.stringify(data)});
+const say = (el, t, err) => { el.textContent = t; el.className = 'msg' + (err ? ' err' : ''); };
+
+// ---------- Plan Retoma ----------
+const MODELOS = ['iPhone 17 Pro Max','iPhone 17 Pro','iPhone Air','iPhone 17','iPhone 16 Pro Max','iPhone 16 Pro','iPhone 16 Plus','iPhone 16','iPhone 16e','iPhone 15 Pro Max','iPhone 15 Pro','iPhone 15 Plus','iPhone 15','iPhone 14 Pro Max','iPhone 14 Pro','iPhone 14 Plus','iPhone 14','iPhone 13 Pro Max','iPhone 13 Pro','iPhone 13','iPhone 13 mini','iPhone 12 Pro Max','iPhone 12 Pro','iPhone 12','iPhone 12 mini','iPhone 11 Pro Max','iPhone 11 Pro','iPhone 11','iPhone SE','Otro modelo'];
+const rt = id => document.getElementById(id);
+rt('rtModelo').innerHTML = '<option value="">Elige el modelo</option>' + MODELOS.map(m => `<option>${m}</option>`).join('');
+function fillInteres(){
+  const cur = rt('rtInt').value;
+  rt('rtInt').innerHTML = '<option value="">Aún no sé</option>' + P.filter(p => p.cat === 'iphone').map(p => `<option>${esc(p.nombre)}</option>`).join('');
+  rt('rtInt').value = cur;
+}
+fillInteres();
+rt('rtForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = rt('rtMsg');
+  if (rt('rtWeb').value) return;
+  const d = {modelo: rt('rtModelo').value, capacidad: rt('rtCap').value || null, bateria: rt('rtBat').value === '' ? null : Math.round(+rt('rtBat').value), estado: rt('rtEstado').value, detalles: rt('rtDet').value.trim() || null, interes: rt('rtInt').value || null, nombre: rt('rtNom').value.trim(), telefono: rt('rtTel').value.trim()};
+  if (!d.modelo){ say(m, 'Elige el modelo de tu iPhone.', 1); return rt('rtModelo').focus(); }
+  if (d.bateria !== null && !(d.bateria >= 0 && d.bateria <= 100)){ say(m, 'La batería va de 0 a 100 %. Si no la sabes, déjala vacía.', 1); return rt('rtBat').focus(); }
+  if (d.nombre.length < 2){ say(m, 'Escribe tu nombre.', 1); return rt('rtNom').focus(); }
+  if (!/^[0-9 +()-]{7,20}$/.test(d.telefono)){ say(m, 'Escribe un número de WhatsApp válido.', 1); return rt('rtTel').focus(); }
+  if (!rt('rtOk').checked){ say(m, 'Marca la autorización de datos para poder contactarte.', 1); return rt('rtOk').focus(); }
+  rt('rtBtn').disabled = true; say(m, 'Enviando…');
+  let guardado = false;
+  if (DB.url && DB.key){ try { guardado = (await dbPost('retomas', d)).ok; } catch {} }
+  rt('rtBtn').disabled = false;
+  const txt = `Hola TecStore.OC, quiero el Plan Retoma.\nMi equipo: ${d.modelo}${d.capacidad ? ' de ' + d.capacidad : ''}\nBatería: ${d.bateria !== null ? d.bateria + ' %' : 'no sé'}\nEstado: ${d.estado}${d.detalles ? '\nDetalles: ' + d.detalles : ''}${d.interes ? '\nMe interesa: ' + d.interes : ''}\nSoy ${d.nombre}.`;
+  rt('rtForm').querySelectorAll('div,label.ok,h3').forEach(x => x.hidden = true);
+  m.className = 'msg'; m.textContent = '';
+  const done = document.createElement('div');
+  done.className = 'done';
+  done.innerHTML = `<h3>${guardado ? '¡Recibimos tu solicitud!' : 'Último paso'}</h3><p>${guardado ? 'Te escribiremos pronto con tu oferta. Si quieres ir más rápido, mándanos fotos del equipo por WhatsApp.' : 'Envíanos tu solicitud por WhatsApp para darte la oferta.'}</p><a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink(txt))}">${guardado ? 'Enviar fotos por WhatsApp' : 'Enviar por WhatsApp'}</a>`;
+  rt('rtForm').append(done);
+  done.querySelector('h3').setAttribute('tabindex', '-1'); done.querySelector('h3').focus();
+});
+
+// ---------- Reseñas ----------
+const starTxt = n => `<span class="stars" aria-label="${n} de 5 estrellas">${'★'.repeat(n)}<span class="o">${'★'.repeat(5 - n)}</span></span>`;
+const fecha = s => new Date(s).toLocaleDateString('es-CO', {month: 'long', year: 'numeric'});
+let RV = [], rvAll = false;
+function renderRv(){
+  const list = rt('rvList');
+  if (!RV.length){ list.innerHTML = '<p class="rempty">Aún no hay reseñas publicadas. ¿Ya compraste en TecStore.OC? Cuéntanos cómo te fue.</p>'; rt('rvAvg').hidden = true; return; }
+  const avg = RV.reduce((a, r) => a + r.estrellas, 0) / RV.length;
+  rt('rvAvg').hidden = false;
+  rt('rvAvg').innerHTML = `<b>${avg.toFixed(1).replace('.', ',')}</b><span>${starTxt(Math.round(avg))}<br>${RV.length} ${RV.length === 1 ? 'reseña' : 'reseñas'}</span>`;
+  const show = rvAll ? RV : RV.slice(0, 6);
+  list.innerHTML = show.map(r => `<figure class="rcard">${starTxt(r.estrellas)}<p>${esc(r.texto)}</p><footer><b>${esc(r.nombre)}</b>${r.producto ? ' · ' + esc(r.producto) : ''} · ${fecha(r.creada)}</footer></figure>`).join('')
+    + (RV.length > 6 && !rvAll ? '<p><button class="btn ghost" type="button" id="rvMore">Ver todas las reseñas</button></p>' : '');
+}
+rt('rvList').addEventListener('click', e => { if (e.target.id === 'rvMore'){ rvAll = true; renderRv(); } });
+(async () => {
+  if (!DB.url || !DB.key){ renderRv(); return; }
+  try {
+    const r = await fetch(DB.url + '/rest/v1/resenas?select=nombre,estrellas,texto,producto,creada&aprobada=eq.true&order=creada.desc&limit=100', {headers: {apikey: DB.key}});
+    RV = r.ok ? await r.json() : [];
+  } catch { RV = []; }
+  renderRv();
+})();
+rt('rvForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = rt('rvMsg');
+  if (rt('rvWeb').value) return;
+  const s = +(document.querySelector('input[name=rvS]:checked')?.value || 0);
+  const d = {estrellas: s, nombre: rt('rvNom').value.trim(), producto: rt('rvProd').value.trim() || null, texto: rt('rvTxt').value.trim()};
+  if (!s){ say(m, 'Elige de 1 a 5 estrellas.', 1); return rt('rvS5').focus(); }
+  if (d.nombre.length < 2){ say(m, 'Escribe tu nombre.', 1); return rt('rvNom').focus(); }
+  if (d.texto.length < 10){ say(m, 'Cuéntanos un poco más (mínimo 10 caracteres).', 1); return rt('rvTxt').focus(); }
+  if (!DB.url || !DB.key){ say(m, 'Las reseñas no están disponibles en este momento.', 1); return; }
+  rt('rvBtn').disabled = true; say(m, 'Enviando…');
+  let ok = false;
+  try { ok = (await dbPost('resenas', d)).ok; } catch {}
+  rt('rvBtn').disabled = false;
+  if (!ok){ say(m, 'No se pudo enviar la reseña. Inténtalo de nuevo en un momento.', 1); return; }
+  rt('rvForm').reset();
+  say(m, '¡Gracias! Tu reseña aparecerá en la página cuando la revisemos.');
+});
+
 // Inventario en vivo desde la base de datos
 (async () => {
   const cfg = window.TS_CONFIG || {};
@@ -328,7 +602,7 @@ render();
     const rows = await r.json();
     if (!Array.isArray(rows) || !rows.length) return;
     P = rows.filter(p => p.nombre).map(p => ({...p, desc: p.descr, colores: Array.isArray(p.colores) ? p.colores : [], opciones: Array.isArray(p.opciones) ? p.opciones : []}));
-    render();
+    render(); fillInteres();
   } catch {}
 })();
 }

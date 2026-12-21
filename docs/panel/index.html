@@ -114,6 +114,18 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .chk input{width:22px;height:22px;min-height:0}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 .trm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--hi);color:#fff;font-size:12px;font-weight:700;margin-left:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.rc{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:10px;align-content:start}
+.rc.pend{box-shadow:inset 0 0 0 2px var(--hi)}
+.rc h3{font-size:18px}
+.rc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+.rc dt{color:var(--mute)}
+.rc dd{margin:0}
+.rc p{margin:0}
+.rc .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rc .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stars{color:var(--hi);letter-spacing:2px}
 .trm .big{font:700 clamp(32px,4vw,44px)/1.1 "Inter Tight",sans-serif;margin:6px 0}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.n{text-align:start}.lst .it{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.lst .it input:first-child{grid-column:1/-1}.lst .hdr{display:none!important}.days{gap:3px}.days em{display:none}}
 </style>
@@ -132,6 +144,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <button data-t="inventario">Inventario</button>
     <button data-t="ventas">Ventas</button>
     <button data-t="dolar">Dólar y precios</button>
+    <button data-t="retomas">Plan Retoma <span class="badge" id="bRt" hidden></span></button>
+    <button data-t="resenas">Reseñas <span class="badge" id="bRv" hidden></span></button>
   </nav>
 </header>
 
@@ -209,6 +223,19 @@ td.n,th.n{text-align:right;white-space:nowrap}
   </div>
 </section>
 
+<section id="t-retomas" hidden>
+  <div class="bar2">
+    <select id="rtF" aria-label="Filtrar postulaciones" style="max-width:240px"><option value="activas">Nuevas y contactadas</option><option value="nueva">Solo nuevas</option><option value="cerrada">Cerradas</option><option value="descartada">Descartadas</option><option value="todas">Todas</option></select>
+  </div>
+  <div class="cards" id="rtList"></div>
+  <p class="note">Las postulaciones llegan desde el formulario del Plan Retoma de la tienda. Escribe la oferta y una nota para llevar el control.</p>
+</section>
+
+<section id="t-resenas" hidden>
+  <div class="cards" id="rvList"></div>
+  <p class="note">Las reseñas nuevas no se ven en la tienda hasta que las apruebes. Puedes ocultar o eliminar una reseña en cualquier momento.</p>
+</section>
+
 <section id="t-dolar" hidden>
   <div class="trm">
     <div class="box">
@@ -258,7 +285,7 @@ const METODOS = ['Efectivo','Nequi','Daviplata','Transferencia','Tarjeta'];
 const PER = [['hoy','Hoy'],['7d','7 días'],['mes','Este mes'],['todo','Todo']];
 const TRM_URL = 'https://www.datos.gov.co/resource/32sa-8pi3.json?$order=vigenciadesde%20DESC&$limit=1';
 
-let sb = null, prods = [], costos = {}, ventas = [], cfg = {precios:{margen:15, redondeo:'10000'}, trm:null};
+let sb = null, prods = [], costos = {}, ventas = [], retomas = [], resenas = [], cfg = {precios:{margen:15, redondeo:'10000'}, trm:null};
 let tab = 'resumen', periodo = 'mes', ed = null, armed = {};
 const st = (t, err) => { const e = $('#st'); e.textContent = t || ''; e.className = 'st' + (err ? ' err' : ''); };
 const P = id => prods.find(p => p.id === id);
@@ -293,12 +320,15 @@ async function enter(){
   await loadAll();
 }
 async function loadAll(){
-  const [p, c, v, k] = await Promise.all([
+  const [p, c, v, k, rt, rv] = await Promise.all([
     sb.from('productos').select('*').order('orden'),
     sb.from('costos').select('*'),
     sb.from('ventas').select('*').order('ts', {ascending:false}).limit(1000),
-    sb.from('config').select('*')
+    sb.from('config').select('*'),
+    sb.from('retomas').select('*').order('creada', {ascending:false}).limit(500),
+    sb.from('resenas').select('*').order('creada', {ascending:false}).limit(500)
   ]);
+  retomas = rt.error ? [] : rt.data; resenas = rv.error ? [] : rv.data;
   const err = p.error || c.error || v.error || k.error;
   if (err){ st('No se pudieron cargar los datos: ' + errMsg(err), true); return; }
   prods = p.data; ventas = v.data;
@@ -310,7 +340,7 @@ async function loadAll(){
 
 /* ---------- pestañas ---------- */
 function go(t){
-  if (!['resumen','vender','inventario','ventas','dolar'].includes(t)) t = 'resumen';
+  if (!['resumen','vender','inventario','ventas','dolar','retomas','resenas'].includes(t)) t = 'resumen';
   tab = t;
   for (const b of document.querySelectorAll('#tabs button')) b.dataset.t === t ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current');
   for (const s of document.querySelectorAll('#app > section')) s.hidden = s.id !== 't-' + t;
@@ -617,7 +647,77 @@ $('#cSave').addEventListener('click', async () => {
   else { m.className = 'msg ok'; m.textContent = 'Reglas guardadas.'; }
 });
 
-function renderAll(){ renderResumen(); fillProd(); renderInv(); renderVentas(); renderDolar(); }
+/* ---------- plan retoma ---------- */
+const GEST = {nueva:'Nueva', contactado:'Contactado', cerrada:'Cerrada (se hizo)', descartada:'Descartada'};
+const fechaH = s => new Date(s).toLocaleString('es-CO', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+const waTo = t => { let d = String(t).replace(/\D/g, ''); if (d.length === 10) d = '57' + d; return 'https://wa.me/' + d; };
+function renderRetomas(){
+  const n = retomas.filter(r => r.gestion === 'nueva').length;
+  $('#bRt').hidden = !n; $('#bRt').textContent = n;
+  const f = $('#rtF').value;
+  const list = retomas.filter(r => f === 'todas' || (f === 'activas' ? ['nueva','contactado'].includes(r.gestion) : r.gestion === f));
+  $('#rtList').innerHTML = list.length ? list.map(r => `<article class="rc${r.gestion === 'nueva' ? ' pend' : ''}" data-id="${esc(r.id)}">
+    <div class="acts" style="justify-content:space-between"><h3>${esc(r.modelo)}${r.capacidad ? ' · ' + esc(r.capacidad) : ''}</h3><span class="sub">${fechaH(r.creada)}</span></div>
+    <dl><dt>Cliente</dt><dd>${esc(r.nombre)}</dd><dt>WhatsApp</dt><dd>${esc(r.telefono)}</dd><dt>Batería</dt><dd>${r.bateria == null ? 'No sabe' : r.bateria + ' %'}</dd><dt>Estado</dt><dd>${esc(r.estado || '—')}</dd>${r.interes ? `<dt>Le interesa</dt><dd>${esc(r.interes)}</dd>` : ''}${r.detalles ? `<dt>Detalles</dt><dd>${esc(r.detalles)}</dd>` : ''}</dl>
+    <div class="two"><div><label>Gestión</label><select data-g>${Object.entries(GEST).map(([k,l]) => `<option value="${k}"${r.gestion === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div><div><label>Oferta (COP)</label><input data-o type="number" min="0" step="10000" inputmode="numeric" value="${r.oferta ?? ''}"></div></div>
+    <div><label>Nota interna</label><input data-n maxlength="500" value="${esc(r.nota || '')}"></div>
+    <div class="acts"><a class="btn sm" target="_blank" rel="noopener" href="${esc(waTo(r.telefono))}">Escribirle por WhatsApp</a><button type="button" class="btn ghost sm" data-save>Guardar</button><button type="button" class="btn danger sm" data-del>${armed['rt' + r.id] ? 'Confirmar' : 'Eliminar'}</button><span class="sub" data-m role="status"></span></div>
+  </article>`).join('') : '<p class="empty">No hay postulaciones en este filtro.</p>';
+}
+$('#rtF').addEventListener('change', renderRetomas);
+$('#rtList').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const card = b.closest('.rc'), id = card.dataset.id, r = retomas.find(x => x.id === id); if (!r) return;
+  const m = card.querySelector('[data-m]');
+  if ('save' in b.dataset){
+    const o = card.querySelector('[data-o]').value;
+    const data = {gestion: card.querySelector('[data-g]').value, oferta: o === '' ? null : Math.max(0, Math.round(+o)), nota: card.querySelector('[data-n]').value.trim() || null};
+    b.disabled = true;
+    const { error } = await sb.from('retomas').update(data).eq('id', id);
+    b.disabled = false;
+    if (error){ m.textContent = 'No se pudo guardar: ' + errMsg(error); return; }
+    Object.assign(r, data); renderRetomas(); st('Postulación guardada.');
+  }
+  if ('del' in b.dataset){
+    if (!armed['rt' + id]){ armed['rt' + id] = true; return renderRetomas(); }
+    delete armed['rt' + id]; b.disabled = true;
+    const { error } = await sb.from('retomas').delete().eq('id', id);
+    if (error){ m.textContent = 'No se pudo eliminar: ' + errMsg(error); b.disabled = false; return; }
+    retomas = retomas.filter(x => x.id !== id); renderRetomas(); st('Postulación eliminada.');
+  }
+});
+
+/* ---------- reseñas ---------- */
+function renderResenas(){
+  const n = resenas.filter(r => !r.aprobada).length;
+  $('#bRv').hidden = !n; $('#bRv').textContent = n;
+  const list = [...resenas].sort((a, b) => a.aprobada - b.aprobada);
+  $('#rvList').innerHTML = list.length ? list.map(r => `<article class="rc${r.aprobada ? '' : ' pend'}" data-id="${esc(r.id)}">
+    <div class="acts" style="justify-content:space-between"><span class="stars" aria-label="${r.estrellas} de 5">${'★'.repeat(r.estrellas)}${'☆'.repeat(5 - r.estrellas)}</span><span class="sub">${r.aprobada ? 'Publicada' : 'Pendiente'} · ${fechaH(r.creada)}</span></div>
+    <p>${esc(r.texto)}</p>
+    <p class="sub"><b style="color:var(--ink)">${esc(r.nombre)}</b>${r.producto ? ' · ' + esc(r.producto) : ''}</p>
+    <div class="acts"><button type="button" class="btn sm${r.aprobada ? ' ghost' : ''}" data-ap>${r.aprobada ? 'Ocultar de la tienda' : 'Aprobar y publicar'}</button><button type="button" class="btn danger sm" data-del>${armed['rv' + r.id] ? 'Confirmar' : 'Eliminar'}</button></div>
+  </article>`).join('') : '<p class="empty">Aún no han llegado reseñas. Comparte el enlace tecstore.digital/#resenas con tus clientes después de cada compra.</p>';
+}
+$('#rvList').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.closest('.rc').dataset.id, r = resenas.find(x => x.id === id); if (!r) return;
+  if ('ap' in b.dataset){
+    b.disabled = true;
+    const { error } = await sb.from('resenas').update({aprobada: !r.aprobada}).eq('id', id);
+    if (error){ st('No se pudo actualizar la reseña: ' + errMsg(error), true); b.disabled = false; return; }
+    r.aprobada = !r.aprobada; renderResenas(); st(r.aprobada ? 'Reseña publicada en la tienda.' : 'Reseña oculta.');
+  }
+  if ('del' in b.dataset){
+    if (!armed['rv' + id]){ armed['rv' + id] = true; return renderResenas(); }
+    delete armed['rv' + id]; b.disabled = true;
+    const { error } = await sb.from('resenas').delete().eq('id', id);
+    if (error){ st('No se pudo eliminar: ' + errMsg(error), true); b.disabled = false; return; }
+    resenas = resenas.filter(x => x.id !== id); renderResenas(); st('Reseña eliminada.');
+  }
+});
+
+function renderAll(){ renderResumen(); fillProd(); renderInv(); renderVentas(); renderDolar(); renderRetomas(); renderResenas(); }
 boot();
 }
 </script>
