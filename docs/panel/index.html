@@ -108,6 +108,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .seg input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px;accent-color:var(--hi)}
 .seg b{display:block;color:var(--ink);font-size:16px}
+.opts{display:grid;gap:12px}
+.opt{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.opt .oh{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end}
+.opt .og{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fld{display:grid;gap:4px;margin:0;font-size:14px;color:var(--mute)}
+.fld em{color:var(--hi);font-style:normal}
+@media(max-width:600px){.opt .og{grid-template-columns:minmax(0,1fr)}}
 .cv{font-size:13px;color:var(--mute);margin:-2px 0 6px}
 .cv b{color:var(--ink)}
 .lst .it{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:center}
@@ -512,12 +519,19 @@ function renderEditor(){
         </div>
         ${ed.auto_trm ? `<p class="sub" style="margin:8px 0 0">Se convierten a pesos con la TRM${cfg.trm?.valor ? ' (hoy ' + cop(cfg.trm.valor) + ')' : ''} y se actualizan todos los días a las 8:00 a. m.</p>` : ''}
       </div>
-      <div class="wide"><label>Opciones y precios (capacidad, tamaño…)</label>
-        <div class="lst">
-          <div class="it hdr"><span>Opción</span><span>Precio antes (${ed.auto_trm ? 'USD' : 'COP'})</span><span>Precio ahora (${ed.auto_trm ? 'USD' : 'COP'})</span><span>Costo (${ed.auto_trm ? 'USD' : 'COP'})</span><span></span></div>
-          ${ed.opciones.map((o,i) => ed.auto_trm
-            ? `<div class="it"><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="256 GB" aria-label="Nombre de la opción"><input data-o="${i}" data-f="pb" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.pb)}" placeholder="Opcional" aria-label="Precio antes en dólares"><input data-o="${i}" data-f="pa" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.pa)}" placeholder="Ej. 1299" aria-label="Precio ahora en dólares"><input data-o="${i}" data-f="usd" type="number" min="0" step="1" inputmode="decimal" value="${esc(o.usd)}" placeholder="Opcional" aria-label="Costo en dólares"><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div><p class="cv" id="cv${i}">${conv(o)}</p>`
-            : `<div class="it"><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="256 GB" aria-label="Nombre de la opción"><input data-o="${i}" data-f="antes" type="number" min="0" step="1000" inputmode="numeric" value="${+o.antes || ''}" placeholder="Opcional" aria-label="Precio antes en pesos"><input data-o="${i}" data-f="precio" type="number" min="0" step="1000" inputmode="numeric" value="${+o.precio || ''}" placeholder="Ej. 5899000" aria-label="Precio ahora en pesos"><input data-o="${i}" data-f="costo" type="number" min="0" step="1000" inputmode="numeric" value="${+o.costo || ''}" aria-label="Costo en pesos"><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div>`).join('')}
+      <div class="wide"><label>Precios por opción</label>
+        <div class="opts">
+          ${ed.opciones.map((o,i) => {
+            const u = ed.auto_trm ? 'USD' : 'COP', st = ed.auto_trm ? '1' : '1000', im = ed.auto_trm ? 'decimal' : 'numeric';
+            const f = (k, lbl, ph, req) => `<label class="fld"><span>${lbl}${req ? ' <em>*</em>' : ''}</span><input data-o="${i}" data-f="${k}" type="number" min="0" step="${st}" inputmode="${im}" value="${esc(k === 'precio' || k === 'antes' || k === 'costo' ? (+o[k] || '') : o[k])}" placeholder="${ph}"></label>`;
+            return `<div class="opt">
+              <div class="oh"><label class="fld"><span>Opción (capacidad, tamaño…)</span><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="Ej. 256 GB"></label><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div>
+              <div class="og">${ed.auto_trm
+                ? f('pb', 'Precio antes (USD)', 'Opcional', 0) + f('pa', 'Precio ahora (USD)', 'Ej. 1299', 1) + f('usd', 'Costo (USD)', 'Opcional', 0)
+                : f('antes', 'Precio antes (COP)', 'Opcional', 0) + f('precio', 'Precio ahora (COP)', 'Ej. 5899000', 1) + f('costo', 'Costo (COP)', 'Opcional', 0)}</div>
+              ${ed.auto_trm ? `<p class="cv" id="cv${i}">${conv(o)}</p>` : ''}
+            </div>`;
+          }).join('')}
         </div>
         <button type="button" class="btn ghost sm" data-x="addO" style="margin-top:8px">Agregar opción</button>
         <p class="sub" style="margin:8px 0 0">El “precio antes” sale tachado en la tienda con el % de descuento. Déjalo vacío si no hay descuento.</p>
