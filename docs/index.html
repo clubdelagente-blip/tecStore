@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TecStore.OC</title>
+<meta name="description" content="TecStore.OC en Fusagasugá: iPhone, AirPods, Apple Watch y accesorios. Pide por WhatsApp."><meta name="claude:search" content="Tienda en línea de celulares iPhone, AirPods, Apple Watch y accesorios, con estilo minimalista en blanco, negro y plata. El visitante filtra el catálogo, elige color y capacidad y pide por WhatsApp con un mensaje listo. Incluye ubicación, pasos de compra e Instagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#000);--soft:light-dark(#f5f5f7,#111113);--card:light-dark(#fff,#1c1c1e);
+--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#333336);
+--acc:light-dark(#1d1d1f,#f5f5f7);--on:light-dark(#fff,#000);--hi:#bf4800;--wa:#1f9e57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(32px,5vw,52px)}
+.band{padding-block:clamp(48px,7vw,96px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:980px;border:0;font:600 16px Inter,sans-serif;cursor:pointer;background:var(--acc);color:var(--on)}
+.btn.wa{background:var(--wa)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.86);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
+header .wrap{display:flex;align-items:center;gap:20px;height:56px;padding-inline:max(5vw,16px);max-width:none}
+header img{height:40px;width:auto}
+header nav{display:flex;gap:22px;margin-left:auto;overflow-x:auto}
+header nav a{color:#e8e8ed;font-size:14px;white-space:nowrap;padding-block:12px}
+header nav a:hover{color:#fff}
+header .btn{min-height:36px;padding:6px 16px;font-size:14px}
+@media(max-width:700px){header nav{display:none}header .btn{margin-left:auto}}
+
+/* hero */
+.hero{background:#ececec;color:#1d1d1f;text-align:center;padding-bottom:0;overflow:hidden}
+.hero p.k{color:#bf4800;font-weight:600;margin:0 0 6px}
+.hero h1{font-size:clamp(44px,8vw,84px)}
+.hero .sub{font-size:clamp(19px,2.4vw,26px);margin:10px auto 0;max-width:30ch;color:#1d1d1f}
+.hero .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:26px 0 8px}
+.hero .btn{background:#1d1d1f;color:#fff}.hero .ctas .ghost{background:transparent;color:#1d1d1f;border-color:#1d1d1f}
+.hero img{margin:24px auto 0;width:min(560px,92%);height:auto;mask-image:linear-gradient(#000 82%,transparent);-webkit-mask-image:linear-gradient(#000 82%,transparent)}
+
+/* colors band */
+.dark{background:#000;color:#f5f5f7}
+.colors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.colors img{border-radius:28px;width:100%;aspect-ratio:4/5;object-fit:cover}
+.colors p{color:#a1a1a6;font-size:19px;max-width:34ch}
+.sw{display:flex;gap:18px;flex-wrap:wrap;margin-top:28px}
+.sw div{text-align:center;font-size:13px;color:#a1a1a6}
+.sw span{display:block;width:44px;height:44px;border-radius:50%;margin:0 auto 8px;border:1px solid #444;box-shadow:inset 0 -6px 10px rgba(0,0,0,.25),inset 0 4px 8px rgba(255,255,255,.25)}
+@media(max-width:760px){.colors{grid-template-columns:minmax(0,1fr)}.colors img{aspect-ratio:1}}
+
+/* catalog */
+.shop{background:var(--soft)}
+.shop .top{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none;min-height:44px;padding:8px 18px;border-radius:980px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}
+.card{background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card .art{height:190px;display:grid;place-items:center;border-radius:16px;background:var(--soft)}
+.card .art svg{height:160px;width:auto}
+.card .tag{font-size:13px;color:#bf4800;font-weight:600;min-height:18px}
+.card h3{font-size:22px}
+.card .d{color:var(--mute);font-size:15px;margin:0}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts .c{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0;position:relative}
+.opts .c[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:2px}
+.opts .c::after{content:"";position:absolute;inset:-7px}
+.opts .g{min-height:36px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.opts .g[aria-pressed=true]{border-color:var(--acc);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+.card .cn{font-size:13px;color:var(--mute);margin:-4px 0 0}
+.card .p{font-size:22px;font-weight:600;margin-top:auto}
+.card .p small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.card .btn{justify-content:center}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+
+/* case band */
+.case{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.case img{border-radius:28px;width:100%;aspect-ratio:4/5;object-fit:cover}
+.case p{color:var(--mute);font-size:19px;max-width:34ch}
+@media(max-width:760px){.case{grid-template-columns:minmax(0,1fr)}.case img{aspect-ratio:1}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;margin-top:36px}
+.steps div{background:var(--card);border-radius:22px;padding:26px}
+.steps b{display:block;font:600 22px "Inter Tight",sans-serif;margin-bottom:6px}
+.steps p{margin:0;color:var(--mute)}
+.how{background:var(--soft)}
+
+/* visit */
+.visit .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.visit .big{font:600 clamp(28px,4vw,40px)/1.1 "Inter Tight",sans-serif;color:#f5f5f7;margin:14px 0}
+.visit p{color:#a1a1a6}
+.visit .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}
+.visit .btn.ghost{color:#f5f5f7;border-color:#f5f5f7}
+.visit .logo{width:min(340px,100%);margin-left:auto}
+@media(max-width:760px){.visit .wrap{grid-template-columns:minmax(0,1fr)}.visit .logo{margin:0 auto;width:220px}}
+
+footer{background:var(--soft);color:var(--mute);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer p{margin:0;max-width:70ch}
+
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fab svg{width:30px;height:30px;fill:#fff}
+.card .art img{height:170px;width:auto;object-fit:contain;border-radius:12px}
+.card.out .art{opacity:.55}.card.out .tag{color:var(--mute)}
+&
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="#inicio" aria-label="TecStore.OC inicio"><img src="img/logo.png" alt="TecStore.OC"></a>
+    <nav aria-label="Secciones">
+      <a href="#tienda" data-f="iphone">iPhone</a>
+      <a href="#tienda" data-f="audio">AirPods</a>
+      <a href="#tienda" data-f="watch">Watch</a>
+      <a href="#tienda" data-f="acc">Accesorios</a>
+      <a href="#comprar">Cómo comprar</a>
+      <a href="#visitanos">Visítanos</a>
+    </nav>
+    <a class="btn wa" id="headWa" href="https://wa.me/573223820821" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</header>
+
+<main>
+<section class="band hero" id="inicio">
+  <div class="wrap">
+    <p class="k">Nuevo en TecStore.OC</p>
+    <h1>iPhone 17 Pro</h1>
+    <p class="sub">Cuatro colores. Tres cámaras. Lo tienes hoy en Fusagasugá.</p>
+    <div class="ctas">
+      <a class="btn" href="#tienda" data-f="iphone">Ver iPhone</a>
+      <a class="btn ghost" id="heroWa" href="https://wa.me/573223820821" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+    </div>
+    <img src="img/hero-colores.png" alt="Cuatro iPhone 17 Pro de espaldas en negro, plata, azul y vino" width="736" height="1104">
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap colors">
+    <img src="img/colores-mesa.webp" alt="iPhone en vino, negro, plata y azul sobre una mesa" loading="lazy">
+    <div>
+      <h2>Elige el color que va contigo.</h2>
+      <p>Del negro clásico al vino intenso. Míralos en persona en la tienda o pídenos fotos y video del equipo real por WhatsApp.</p>
+      <div class="sw">
+        <div><span style="background:#2b2b2d"></span>Negro</div>
+        <div><span style="background:#e3e1dc"></span>Plata</div>
+        <div><span style="background:#9db3d1"></span>Azul</div>
+        <div><span style="background:#6b2a35"></span>Vino</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band shop" id="tienda">
+  <div class="wrap">
+    <div class="top">
+      <h2>Tienda</h2>
+      <div class="tabs" role="group" aria-label="Filtrar productos" id="tabs"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Precios y modelos de ejemplo para esta prueba. Confirma disponibilidad y precio final por WhatsApp.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap case">
+    <div>
+      <h2>Protección que se siente bien.</h2>
+      <p>Fundas de silicona con MagSafe, vidrios templados y cargadores USB‑C. Pregunta por el combo cuando compres tu iPhone.</p>
+      <p style="margin-top:22px"><a class="btn ghost" href="#tienda" data-f="acc">Ver accesorios</a></p>
+    </div>
+    <img src="img/funda.webp" alt="iPhone negro con funda de silicona" loading="lazy">
+  </div>
+</section>
+
+<section class="band how" id="comprar">
+  <div class="wrap">
+    <h2>Comprar es así de fácil.</h2>
+    <div class="steps">
+      <div><b>Elige</b><p>Escoge el equipo, el color y la capacidad en la tienda de arriba.</p></div>
+      <div><b>Escríbenos</b><p>El botón “Pedir por WhatsApp” nos envía tu pedido listo. Te confirmamos precio y disponibilidad.</p></div>
+      <div><b>Recíbelo</b><p>Recógelo en la tienda o acordamos la entrega contigo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark visit" id="visitanos">
+  <div class="wrap">
+    <div>
+      <h2>Visítanos.</h2>
+      <p class="big">El Encanto, etapa 9<br>Fusagasugá, Cundinamarca</p>
+      <p>WhatsApp: 322 382 0821</p>
+      <div class="links">
+        <a class="btn wa" id="visitWa" href="https://wa.me/573223820821" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <a class="btn ghost" href="https://www.instagram.com/tecstore.oc" target="_blank" rel="noopener">Instagram @tecstore.oc</a>
+      </div>
+    </div>
+    <img class="logo" src="img/logo.png" alt="" loading="lazy">
+  </div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <p>© 2026 TecStore.OC · Fusagasugá, Colombia</p>
+    <p>TecStore.OC es una tienda independiente, no es una tienda oficial de Apple. Apple, iPhone, AirPods, Apple Watch y MagSafe son marcas de Apple Inc.</p>
+  </div>
+</footer>
+
+<a class="fab" id="fab" href="https://wa.me/573223820821" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>
+</a>
+
+<script src="config.js"></script>
+
+<script>
+{
+const WA = '573223820821';
+const waLink = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+const hello = 'Hola TecStore.OC, vi su página y quiero información.';
+for (const id of ['headWa','heroWa','visitWa','fab']) document.getElementById(id).href = waLink(hello);
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hexOk = h => /^#[0-9a-f]{3,8}$/i.test(h || '') ? h : '#d9d9d9';
+const cop = n => '$' + Math.round(+n || 0).toLocaleString('es-CO');
+
+// Ilustraciones simples para productos sin foto
+const phone = c => `<svg viewBox="0 0 100 180"><rect x="10" y="4" width="80" height="172" rx="16" fill="${c}" stroke="rgba(0,0,0,.25)"/><rect x="18" y="14" width="38" height="38" rx="10" fill="rgba(0,0,0,.18)"/><circle cx="29" cy="25" r="7" fill="#1a1a1c"/><circle cx="45" cy="25" r="7" fill="#1a1a1c"/><circle cx="29" cy="41" r="7" fill="#1a1a1c"/><circle cx="47" cy="42" r="3" fill="#f3f0e6"/></svg>`;
+const pods = c => `<svg viewBox="0 0 140 140"><rect x="20" y="30" width="100" height="84" rx="34" fill="${c}" stroke="rgba(0,0,0,.18)"/><path d="M20 62h100" stroke="rgba(0,0,0,.15)"/><circle cx="70" cy="86" r="3" fill="#3a9a5b"/></svg>`;
+const watch = c => `<svg viewBox="0 0 120 180"><rect x="34" y="0" width="52" height="50" rx="10" fill="${c}" opacity=".85"/><rect x="34" y="130" width="52" height="50" rx="10" fill="${c}" opacity=".85"/><rect x="20" y="36" width="80" height="100" rx="24" fill="#1d1d1f"/><rect x="27" y="43" width="66" height="86" rx="18" fill="#000"/><text x="60" y="94" text-anchor="middle" font-family="Inter,sans-serif" font-size="22" font-weight="600" fill="#fff">10:09</text><rect x="100" y="66" width="6" height="18" rx="3" fill="#888"/></svg>`;
+const charger = () => `<svg viewBox="0 0 140 140"><rect x="38" y="30" width="64" height="70" rx="12" fill="#f4f4f2" stroke="rgba(0,0,0,.2)"/><rect x="56" y="62" width="28" height="9" rx="4.5" fill="#2b2b2d"/><rect x="52" y="100" width="7" height="22" rx="2" fill="#bbb"/><rect x="81" y="100" width="7" height="22" rx="2" fill="#bbb"/></svg>`;
+const cable = () => `<svg viewBox="0 0 140 140"><path d="M30 40c0 40 80 20 80 60" fill="none" stroke="#e4e4e2" stroke-width="7" stroke-linecap="round"/><rect x="22" y="16" width="16" height="28" rx="5" fill="#e8e8e6" stroke="rgba(0,0,0,.2)"/><rect x="102" y="96" width="16" height="28" rx="5" fill="#e8e8e6" stroke="rgba(0,0,0,.2)"/></svg>`;
+const magsafe = () => `<svg viewBox="0 0 140 140"><circle cx="70" cy="64" r="40" fill="#f2f2f0" stroke="rgba(0,0,0,.2)"/><circle cx="70" cy="64" r="26" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="2"/><path d="M70 104c0 14 18 14 30 26" fill="none" stroke="#e4e4e2" stroke-width="6" stroke-linecap="round"/></svg>`;
+const tag = () => `<svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="44" fill="#f4f4f2" stroke="rgba(0,0,0,.2)"/><circle cx="70" cy="70" r="30" fill="#e7e7e5"/><circle cx="70" cy="70" r="30" fill="none" stroke="#c9c9c7" stroke-width="3"/></svg>`;
+const cover = c => `<svg viewBox="0 0 100 180"><rect x="8" y="2" width="84" height="176" rx="18" fill="${c}" stroke="rgba(0,0,0,.2)"/><rect x="16" y="12" width="42" height="42" rx="11" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="3"/><circle cx="50" cy="110" r="20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/></svg>`;
+const glass = () => `<svg viewBox="0 0 100 180"><rect x="10" y="4" width="80" height="172" rx="16" fill="rgba(200,200,200,.25)" stroke="rgba(0,0,0,.25)"/><path d="M24 30l30-14M24 60l50-30" stroke="rgba(255,255,255,.8)" stroke-width="3" stroke-linecap="round"/><rect x="38" y="12" width="24" height="7" rx="3.5" fill="rgba(0,0,0,.35)"/></svg>`;
+const ART = {phone, pods, watch, charger, cable, magsafe, tag, cover, glass};
+
+const K = (n,h) => ({n,h});
+const NEG=K('Negro','#2b2b2d'), PLA=K('Plata','#e3e1dc'), AZU=K('Azul','#9db3d1'), VIN=K('Vino','#6b2a35'), BLA=K('Blanco','#f2f2f0'),
+      SAL=K('Salvia','#b9c7b0'), LAV=K('Lavanda','#cdc3e6'), DOR=K('Dorado','#e6d3b3'), MED=K('Medianoche','#2f3542'), ROS=K('Rosa','#f1c9cf'), CEL=K('Celeste','#bcd6ea');
+const O = (n,precio) => ({n,precio});
+
+// Catálogo de respaldo: se ve si no hay conexión con el inventario del panel
+let P = [
+  {id:'17pro', cat:'iphone', etiqueta:'Nuevo', nombre:'iPhone 17 Pro', desc:'Pantalla de 6,3", triple cámara de 48 MP y chip A19 Pro.', arte:'phone', colores:[NEG,PLA,AZU,VIN], opciones:[O('256 GB',5899000),O('512 GB',6899000),O('1 TB',7999000)]},
+  {id:'17promax', cat:'iphone', etiqueta:'Más batería', nombre:'iPhone 17 Pro Max', desc:'La pantalla más grande, 6,9", y la mayor duración de batería.', arte:'phone', colores:[NEG,PLA,AZU,VIN], opciones:[O('256 GB',6499000),O('512 GB',7499000),O('1 TB',8599000)]},
+  {id:'air', cat:'iphone', etiqueta:'El más delgado', nombre:'iPhone Air', desc:'Ultradelgado y liviano, con pantalla de 6,5".', arte:'phone', colores:[NEG,BLA,DOR,CEL], opciones:[O('256 GB',4999000),O('512 GB',5899000)]},
+  {id:'17', cat:'iphone', etiqueta:'', nombre:'iPhone 17', desc:'Pantalla de 6,3" a 120 Hz y doble cámara de 48 MP.', arte:'phone', colores:[NEG,BLA,SAL,LAV], opciones:[O('256 GB',4199000),O('512 GB',5099000)]},
+  {id:'16', cat:'iphone', etiqueta:'Mejor precio', nombre:'iPhone 16', desc:'Chip A18, botón de cámara y 6,1" de pantalla.', arte:'phone', colores:[NEG,BLA,ROS,AZU], opciones:[O('128 GB',3299000),O('256 GB',3799000)]},
+  {id:'app3', cat:'audio', etiqueta:'Nuevo', nombre:'AirPods Pro 3', desc:'Cancelación activa de ruido y estuche con carga USB‑C.', arte:'pods', colores:[], opciones:[O('Único',1249000)]},
+  {id:'ap4', cat:'audio', etiqueta:'', nombre:'AirPods 4', desc:'Sonido espacial y diseño abierto más cómodo.', arte:'pods', colores:[], opciones:[O('Sin cancelación',699000),O('Con cancelación',899000)]},
+  {id:'s11', cat:'watch', etiqueta:'Nuevo', nombre:'Apple Watch Series 11', desc:'Salud, entrenamiento y notificaciones en tu muñeca.', arte:'watch', colores:[MED,PLA,ROS], opciones:[O('42 mm',1999000),O('46 mm',2199000)]},
+  {id:'se', cat:'watch', etiqueta:'', nombre:'Apple Watch SE', desc:'Lo esencial del Watch a un precio más bajo.', arte:'watch', colores:[MED,PLA], opciones:[O('40 mm',1199000),O('44 mm',1349000)]},
+  {id:'funda', cat:'acc', etiqueta:'Más vendido', nombre:'Funda de silicona MagSafe', desc:'Para iPhone 16 y 17. Suave por dentro y por fuera.', arte:'cover', colores:[NEG,VIN,SAL,ROS], opciones:[O('Única',189000)]},
+  {id:'vidrio', cat:'acc', etiqueta:'', nombre:'Vidrio templado', desc:'Protección de pantalla 9H con instalación incluida.', arte:'glass', colores:[], opciones:[O('Única',49000)]},
+  {id:'cargador', cat:'acc', etiqueta:'', nombre:'Cargador USB‑C 20 W', desc:'Carga rápida para iPhone, AirPods y iPad.', arte:'charger', colores:[], opciones:[O('Único',119000)]},
+  {id:'cable', cat:'acc', etiqueta:'', nombre:'Cable USB‑C a USB‑C', desc:'Trenzado, 1 metro. Para iPhone 15 en adelante.', arte:'cable', colores:[], opciones:[O('1 m',99000)]},
+  {id:'magsafe', cat:'acc', etiqueta:'', nombre:'Cargador MagSafe', desc:'Carga inalámbrica que se pega al iPhone.', arte:'magsafe', colores:[], opciones:[O('1 m',229000)]},
+  {id:'airtag', cat:'acc', etiqueta:'', nombre:'AirTag', desc:'Encuentra tus llaves, maleta o billetera desde el iPhone.', arte:'tag', colores:[], opciones:[O('1 unidad',159000),O('Pack x4',529000)]}
+];
+
+const F = [['all','Todo'],['iphone','iPhone'],['audio','AirPods'],['watch','Watch'],['acc','Accesorios']];
+const sel = {};
+let filter = 'all';
+const tabs = document.getElementById('tabs'), grid = document.getElementById('grid');
+const S = id => sel[id] || (sel[id] = {c:0, k:0});
+const single = n => /^[ÚU]nic[oa]$/i.test(n);
+
+function card(p){
+  const s = S(p.id), cols = p.colores || [], opts = p.opciones || [];
+  if (s.c >= cols.length) s.c = 0;
+  if (s.k >= opts.length) s.k = 0;
+  const col = cols[s.c], o = opts[s.k] || {n:'', precio:0}, hex = hexOk(col?.h);
+  const out = typeof p.stock === 'number' && p.stock <= 0;
+  const art = /^https:\/\//.test(p.foto || '') ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : (ART[p.arte] || phone)(hex);
+  const what = `${p.nombre}${single(o.n) ? '' : ' ' + o.n}${col ? ' color ' + col.n : ''}`;
+  const msg = out ? `Hola TecStore.OC, ¿cuándo les llega ${what}?` : `Hola TecStore.OC, quiero pedir: ${what} (${cop(o.precio)}). ¿Está disponible?`;
+  return `<article class="card${out ? ' out' : ''}" data-id="${esc(p.id)}">
+    <div class="art">${art}</div>
+    <div class="tag">${out ? 'Agotado' : esc(p.etiqueta)}</div>
+    <h3>${esc(p.nombre)}</h3>
+    <p class="d">${esc(p.desc)}</p>
+    ${cols.length ? `<div class="opts" role="group" aria-label="Color">${cols.map((c,i) => `<button class="c" data-c="${i}" style="background:${hexOk(c.h)}" aria-label="${esc(c.n)}" aria-pressed="${s.c===i}"></button>`).join('')}</div><p class="cn">${esc(col.n)}</p>` : ''}
+    ${opts.length > 1 ? `<div class="opts" role="group" aria-label="Opción">${opts.map((x,i) => `<button class="g" data-k="${i}" aria-pressed="${s.k===i}">${esc(x.n)}</button>`).join('')}</div>` : ''}
+    <div class="p">${cop(o.precio)}<small>${single(o.n) ? '' : esc(o.n)}</small></div>
+    <a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink(msg))}">${out ? 'Preguntar cuándo llega' : 'Pedir por WhatsApp'}</a>
+  </article>`;
+}
+function render(){
+  tabs.innerHTML = F.map(([k,l]) => `<button data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const list = P.filter(p => filter==='all' || p.cat===filter);
+  grid.innerHTML = list.length ? list.map(card).join('') : '<p class="d">Pronto tendremos productos en esta sección.</p>';
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b){ filter = b.dataset.f; render(); } });
+grid.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const el = b.closest('.card'), id = el.dataset.id;
+  if (b.dataset.c) S(id).c = +b.dataset.c;
+  if (b.dataset.k) S(id).k = +b.dataset.k;
+  const p = P.find(x => String(x.id) === id);
+  el.outerHTML = card(p);
+  const sel2 = b.dataset.c ? `[data-c="${b.dataset.c}"]` : `[data-k="${b.dataset.k}"]`;
+  [...grid.querySelectorAll('.card')].find(c => c.dataset.id === id)?.querySelector(sel2)?.focus();
+});
+document.addEventListener('click', e => { const a = e.target.closest('a[data-f]'); if (a){ filter = a.dataset.f; render(); } });
+addEventListener('claude:export', e => e.detail.setRows('#grid', P.map(p => ({Producto:p.nombre, Categoría:(F.find(f=>f[0]===p.cat)||[,''])[1], Descripción:p.desc, Colores:(p.colores||[]).map(c=>c.n).join(', '), Opciones:(p.opciones||[]).map(o=>`${o.n}: ${cop(o.precio)}`).join(' · '), Disponible: typeof p.stock==='number' ? (p.stock>0?'Sí':'Agotado') : ''}))));
+render();
+
+// Inventario en vivo desde la base de datos
+(async () => {
+  const cfg = window.TS_CONFIG || {};
+  if (!cfg.url || !cfg.key) return;
+  try {
+    const r = await fetch(cfg.url + '/rest/v1/productos?select=*&activo=eq.true&order=orden.asc', {headers: {apikey: cfg.key}});
+    if (!r.ok) return;
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) return;
+    P = rows.filter(p => p.nombre).map(p => ({...p, desc: p.descr, colores: Array.isArray(p.colores) ? p.colores : [], opciones: Array.isArray(p.opciones) ? p.opciones : []}));
+    render();
+  } catch {}
+})();
+}
+</script>
+</body>
+</html>
