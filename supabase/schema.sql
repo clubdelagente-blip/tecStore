@@ -44,7 +44,8 @@ create table if not exists public.costos (
   producto_id text primary key references public.productos on delete cascade,
   c jsonb not null default '{}',    -- costo en pesos por opción: {"256 GB": 5150000}
   usd jsonb not null default '{}',  -- costo en dólares por opción: {"256 GB": 1100}
-  margen numeric                     -- margen propio del producto (%); vacío = el general
+  margen numeric,                    -- margen propio del producto (%); vacío = el general
+  antes_pct numeric                  -- % del precio anterior (antes/ahora); vacío = el general
 );
 alter table public.costos enable row level security;
 drop policy if exists "admin maneja costos" on public.costos;
@@ -127,7 +128,7 @@ $$;
 
 create or replace function public.aplicar_trm(p_trm numeric, p_fecha date default current_date) returns int
 language plpgsql security definer set search_path = public as $$
-declare cfg jsonb; m numeric; p record; o jsonb; nuevas jsonb; ccop jsonb; u numeric; n int := 0;
+declare cfg jsonb; m numeric; a numeric; p record; o jsonb; nuevas jsonb; ccop jsonb; u numeric; pr bigint; n int := 0;
 begin
   if not (public.es_admin() or coalesce(auth.role(), '') = 'service_role') then raise exception 'No autorizado'; end if;
   if p_trm is null or p_trm < 1000 or p_trm > 20000 then raise exception 'TRM fuera de rango: %', p_trm; end if;
@@ -135,18 +136,24 @@ begin
   insert into public.config (clave, valor) values ('trm', jsonb_build_object('valor', p_trm, 'fecha', p_fecha, 'actualizado', now()))
   on conflict (clave) do update set valor = excluded.valor;
   for p in
-    select pr.id, pr.opciones, co.usd, co.margen
+    select pr.id, pr.opciones, co.usd, co.margen, co.antes_pct
     from public.productos pr join public.costos co on co.producto_id = pr.id
     where pr.auto_trm
   loop
     m := coalesce(p.margen, (cfg ->> 'margen')::numeric, 15);
+    a := coalesce(p.antes_pct, nullif(cfg ->> 'antes', '')::numeric, 0);
     nuevas := '[]'; ccop := '{}';
     for o in select value from jsonb_array_elements(p.opciones) loop
       u := nullif(p.usd ->> (o ->> 'n'), '')::numeric;
       if u is null or u <= 0 then
         nuevas := nuevas || jsonb_build_array(o);
       else
-        nuevas := nuevas || jsonb_build_array(jsonb_build_object('n', o ->> 'n', 'precio', public.redondear(u * p_trm * (1 + m / 100), cfg ->> 'redondeo')));
+        pr := public.redondear(u * p_trm * (1 + m / 100), cfg ->> 'redondeo');
+        if a > 0 then
+          nuevas := nuevas || jsonb_build_array(jsonb_build_object('n', o ->> 'n', 'precio', pr, 'antes', public.redondear(pr * (1 + a / 100), cfg ->> 'redondeo')));
+        else
+          nuevas := nuevas || jsonb_build_array(jsonb_build_object('n', o ->> 'n', 'precio', pr));
+        end if;
         ccop := ccop || jsonb_build_object(o ->> 'n', round(u * p_trm));
       end if;
     end loop;

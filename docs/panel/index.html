@@ -103,7 +103,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 #editor{margin-top:16px}
 .ed-h{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
 .lst{display:grid;gap:8px}
-.lst .it{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:center}
+.lst .it{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,1fr)) 44px;gap:8px;align-items:center}
 .lst .it.c{grid-template-columns:minmax(0,1fr) 64px 44px}
 .lst .it input[type=color]{padding:2px;height:44px}
 .lst .hdr{font-size:13px;color:var(--mute)}
@@ -250,9 +250,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <h2>Reglas de precio</h2>
       <div class="form">
         <div><label for="cMargen">Margen de ganancia general (%)</label><input id="cMargen" type="number" min="0" max="300" step="0.5" inputmode="decimal"></div>
+        <div><label for="cAntes">Precio anterior (% más alto que el actual)</label><input id="cAntes" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="0 = no mostrar"></div>
         <div><label for="cRed">Redondeo del precio</label><select id="cRed"><option value="1000">A los $1.000</option><option value="10000">A los $10.000</option><option value="50000">A los $50.000</option><option value="100000">A los $100.000</option><option value="900">Terminado en 900 (ej. $5.899.000)</option></select></div>
       </div>
-      <p class="note">Precio = costo en dólares × TRM × (1 + margen), redondeado hacia arriba. Solo aplica a productos con “Precio automático con la TRM” activado y costo en dólares.</p>
+      <p class="note">Precio = costo en dólares × TRM × (1 + margen), redondeado hacia arriba. El precio anterior se calcula igual, un % más alto, y la tienda lo muestra tachado con el descuento. Solo aplica a productos con “Precio automático con la TRM” activado y costo en dólares.</p>
       <div class="bar2" style="margin-top:14px"><button class="btn ghost" id="cSave" type="button">Guardar reglas</button></div>
       <p class="msg" id="cMsg" role="status"></p>
     </div>
@@ -461,10 +462,10 @@ $('#inv').addEventListener('change', e => { if ('si' in e.target.dataset){ const
 $('#iq').addEventListener('input', renderInv);
 
 /* ---------- editor de productos ---------- */
-const blank = () => ({id:null, nombre:'', cat:'iphone', etiqueta:'', descr:'', arte:'phone', foto:'', colores:[{n:'Negro', h:'#2b2b2d'}], opciones:[{n:'128 GB', precio:0, costo:0, usd:''}], stock:0, min:2, orden:prods.length + 1, activo:true, auto_trm:false, margen:''});
+const blank = () => ({id:null, nombre:'', cat:'iphone', etiqueta:'', descr:'', arte:'phone', foto:'', colores:[{n:'Negro', h:'#2b2b2d'}], opciones:[{n:'128 GB', precio:0, costo:0, usd:''}], stock:0, min:2, orden:prods.length + 1, activo:true, auto_trm:false, margen:'', antes_pct:''});
 function openEditor(p){
   ed = p ? JSON.parse(JSON.stringify({...blank(), ...p})) : blank();
-  if (p){ const c = costos[p.id] || {}; ed.margen = c.margen ?? ''; ed.opciones.forEach(o => { o.costo = +(c.c?.[o.n]) || 0; o.usd = c.usd?.[o.n] ?? ''; }); }
+  if (p){ const c = costos[p.id] || {}; ed.margen = c.margen ?? ''; ed.antes_pct = c.antes_pct ?? ''; ed.opciones.forEach(o => { o.costo = +(c.c?.[o.n]) || 0; o.usd = c.usd?.[o.n] ?? ''; }); }
   armed.del = false; renderEditor();
   $('#editor').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
 }
@@ -493,14 +494,15 @@ function renderEditor(){
       </div>
       <div class="wide"><label>Opciones y precios (capacidad, tamaño…)</label>
         <div class="lst">
-          <div class="it hdr"><span>Nombre</span><span>Precio venta (COP)</span><span>Costo (COP)</span><span>Costo (USD)</span><span></span></div>
-          ${ed.opciones.map((o,i) => `<div class="it"><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="256 GB" aria-label="Nombre de la opción"><input data-o="${i}" data-f="precio" type="number" min="0" step="1000" inputmode="numeric" value="${+o.precio || 0}" aria-label="Precio de venta"${ed.auto_trm && +o.usd > 0 ? ' disabled title="Lo calcula la TRM"' : ''}><input data-o="${i}" data-f="costo" type="number" min="0" step="1000" inputmode="numeric" value="${+o.costo || 0}" aria-label="Costo en pesos"${ed.auto_trm && +o.usd > 0 ? ' disabled title="Lo calcula la TRM"' : ''}><input data-o="${i}" data-f="usd" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(o.usd)}" placeholder="Opcional" aria-label="Costo en dólares"><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div>`).join('')}
+          <div class="it hdr"><span>Nombre</span><span>Precio ahora (COP)</span><span>Precio antes (COP)</span><span>Costo (COP)</span><span>Costo (USD)</span><span></span></div>
+          ${ed.opciones.map((o,i) => `<div class="it"><input data-o="${i}" data-f="n" value="${esc(o.n)}" placeholder="256 GB" aria-label="Nombre de la opción"><input data-o="${i}" data-f="precio" type="number" min="0" step="1000" inputmode="numeric" value="${+o.precio || 0}" aria-label="Precio de venta"${ed.auto_trm && +o.usd > 0 ? ' disabled title="Lo calcula la TRM"' : ''}><input data-o="${i}" data-f="antes" type="number" min="0" step="1000" inputmode="numeric" value="${+o.antes || ''}" placeholder="Opcional" aria-label="Precio antes"${ed.auto_trm && +o.usd > 0 ? ' disabled title="Lo calcula la TRM con el % de precio anterior"' : ''}><input data-o="${i}" data-f="costo" type="number" min="0" step="1000" inputmode="numeric" value="${+o.costo || 0}" aria-label="Costo en pesos"${ed.auto_trm && +o.usd > 0 ? ' disabled title="Lo calcula la TRM"' : ''}><input data-o="${i}" data-f="usd" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(o.usd)}" placeholder="Opcional" aria-label="Costo en dólares"><button type="button" class="x" data-x="delO" data-i="${i}" aria-label="Quitar opción">×</button></div>`).join('')}
         </div>
         <button type="button" class="btn ghost sm" data-x="addO" style="margin-top:8px">Agregar opción</button>
       </div>
       <div class="wide"><label class="chk"><input type="checkbox" id="eAuto" data-k="auto_trm" ${ed.auto_trm ? 'checked' : ''}>Precio automático con la TRM</label>
         <p class="sub" style="margin:4px 0 0">Las opciones con costo en dólares recalculan su precio y su costo en pesos cada día.</p></div>
       <div><label for="eMargen">Margen propio (%)</label><input id="eMargen" data-k="margen" type="number" min="0" max="300" step="0.5" inputmode="decimal" value="${esc(ed.margen)}" placeholder="General: ${esc(cfg.precios?.margen ?? 15)}%"></div>
+      <div><label for="eAntes">Precio anterior propio (%)</label><input id="eAntes" data-k="antes_pct" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="${esc(ed.antes_pct)}" placeholder="General: ${esc(cfg.precios?.antes || 0)}%"></div>
       <div class="wide"><label>Colores</label>
         <div class="lst">${ed.colores.map((c,i) => `<div class="it c"><input data-c="${i}" data-f="n" value="${esc(c.n)}" placeholder="Negro" aria-label="Nombre del color"><input data-c="${i}" data-f="h" type="color" value="${hexOk(c.h).length === 7 ? hexOk(c.h) : '#cccccc'}" aria-label="Tono"><button type="button" class="x" data-x="delC" data-i="${i}" aria-label="Quitar color">×</button></div>`).join('')}</div>
         <button type="button" class="btn ghost sm" data-x="addC" style="margin-top:8px">Agregar color</button>
@@ -566,13 +568,13 @@ $('#editor').addEventListener('click', async e => {
   }
   if (x === 'save'){
     const nombre = ed.nombre.trim();
-    const ops = ed.opciones.map(o => ({n: String(o.n).trim() || 'Único', precio: Math.round(+o.precio || 0), costo: Math.round(+o.costo || 0), usd: +o.usd > 0 ? +o.usd : null}));
+    const ops = ed.opciones.map(o => ({n: String(o.n).trim() || 'Único', precio: Math.round(+o.precio || 0), antes: Math.round(+o.antes || 0), costo: Math.round(+o.costo || 0), usd: +o.usd > 0 ? +o.usd : null}));
     if (!nombre) return say('Escribe el nombre del producto.');
     if (new Set(ops.map(o => o.n)).size !== ops.length) return say('Cada opción debe tener un nombre distinto.');
     if (ops.some(o => o.precio <= 0 && !(ed.auto_trm && o.usd))) return say('Cada opción necesita un precio de venta, o costo en dólares con la TRM activada.');
     const id = ed.id || slug(nombre);
-    const prod = {id, nombre, cat: ed.cat, etiqueta: ed.etiqueta.trim(), descr: ed.descr.trim(), arte: ed.arte, foto: urlOk(ed.foto), colores: ed.colores.filter(c => String(c.n).trim()).map(c => ({n: String(c.n).trim(), h: hexOk(c.h)})), opciones: ops.map(o => ({n: o.n, precio: o.precio})), stock: Math.max(0, Math.floor(+ed.stock || 0)), min: Math.max(0, Math.floor(+ed.min || 0)), orden: +ed.orden || 0, activo: !!ed.activo, auto_trm: !!ed.auto_trm, updated_at: new Date().toISOString()};
-    const cost = {producto_id: id, c: Object.fromEntries(ops.map(o => [o.n, o.costo])), usd: Object.fromEntries(ops.filter(o => o.usd).map(o => [o.n, o.usd])), margen: ed.margen === '' || ed.margen == null ? null : +ed.margen};
+    const prod = {id, nombre, cat: ed.cat, etiqueta: ed.etiqueta.trim(), descr: ed.descr.trim(), arte: ed.arte, foto: urlOk(ed.foto), colores: ed.colores.filter(c => String(c.n).trim()).map(c => ({n: String(c.n).trim(), h: hexOk(c.h)})), opciones: ops.map(o => o.antes > o.precio ? {n: o.n, precio: o.precio, antes: o.antes} : {n: o.n, precio: o.precio}), stock: Math.max(0, Math.floor(+ed.stock || 0)), min: Math.max(0, Math.floor(+ed.min || 0)), orden: +ed.orden || 0, activo: !!ed.activo, auto_trm: !!ed.auto_trm, updated_at: new Date().toISOString()};
+    const cost = {producto_id: id, c: Object.fromEntries(ops.map(o => [o.n, o.costo])), usd: Object.fromEntries(ops.filter(o => o.usd).map(o => [o.n, o.usd])), margen: ed.margen === '' || ed.margen == null ? null : +ed.margen, antes_pct: ed.antes_pct === '' || ed.antes_pct == null ? null : Math.min(100, Math.max(0, +ed.antes_pct))};
     b.disabled = true;
     const r1 = await sb.from('productos').upsert(prod);
     const r2 = r1.error ? r1 : await sb.from('costos').upsert(cost);
@@ -619,6 +621,7 @@ function renderDolar(){
   $('#tFecha').textContent = t?.valor ? `Vigente para el ${t.fecha} · actualizada ${new Date(t.actualizado).toLocaleString('es-CO')}` : 'Toca “Actualizar ahora” para traer la TRM de hoy.';
   if (document.activeElement !== $('#cMargen')) $('#cMargen').value = pr.margen ?? 15;
   $('#cRed').value = String(pr.redondeo ?? '10000');
+  if (document.activeElement !== $('#cAntes')) $('#cAntes').value = pr.antes || '';
 }
 async function aplicar(trm, fecha, out){
   const { data, error } = await sb.rpc('aplicar_trm', {p_trm: trm, p_fecha: fecha});
@@ -639,7 +642,9 @@ $('#tApl').addEventListener('click', () => { const v = +$('#tMan').value; if (v 
 $('#cSave').addEventListener('click', async () => {
   const m = $('#cMsg'), margen = +$('#cMargen').value;
   if (!(margen >= 0 && margen <= 300)){ m.className = 'msg err'; m.textContent = 'Escribe un margen entre 0 y 300.'; return; }
-  const valor = {margen, redondeo: $('#cRed').value};
+  const antes = +$('#cAntes').value || 0;
+  if (!(antes >= 0 && antes <= 100)){ m.className = 'msg err'; m.textContent = 'El precio anterior va de 0 a 100 %.'; return; }
+  const valor = {margen, antes, redondeo: $('#cRed').value};
   const { error } = await sb.from('config').upsert({clave: 'precios', valor});
   if (error){ m.className = 'msg err'; m.textContent = 'No se pudo guardar: ' + errMsg(error); return; }
   cfg.precios = valor;

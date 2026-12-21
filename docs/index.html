@@ -54,7 +54,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         {"@type": "Question", "name": "¿Dónde queda TecStore.OC?", "acceptedAnswer": {"@type": "Answer", "text": "Estamos en El Encanto, etapa 9, en Fusagasugá (Cundinamarca). También te atendemos por WhatsApp al 322 382 0821."}},
-        {"@type": "Question", "name": "¿Cómo compro un iPhone en TecStore.OC?", "acceptedAnswer": {"@type": "Answer", "text": "Elige el equipo, el color y la capacidad en la tienda de esta página y toca “Pedir por WhatsApp”. Te confirmamos precio y disponibilidad, y lo recoges en la tienda o acordamos la entrega contigo."}},
+        {"@type": "Question", "name": "¿Cómo compro un iPhone en TecStore.OC?", "acceptedAnswer": {"@type": "Answer", "text": "Elige el equipo, el color y la capacidad en la tienda de esta página y toca “Comprar”. Te confirmamos precio y disponibilidad, y lo recoges en la tienda o acordamos la entrega contigo."}},
         {"@type": "Question", "name": "¿Cómo funciona el Plan Retoma?", "acceptedAnswer": {"@type": "Answer", "text": "Entregas tu iPhone actual como parte de pago de uno nuevo. Llenas el formulario del Plan Retoma, te enviamos una oferta por WhatsApp y, al revisar el equipo en la tienda, descontamos ese valor del precio del nuevo."}},
         {"@type": "Question", "name": "¿Qué iPhone reciben en el Plan Retoma?", "acceptedAnswer": {"@type": "Answer", "text": "Puedes postular cualquier iPhone. El valor depende del modelo, la capacidad, la salud de la batería y el estado físico. Si tiene la pantalla o el vidrio roto también puedes postularlo y te decimos cuánto vale."}},
         {"@type": "Question", "name": "¿Puedo ver el equipo antes de comprarlo?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Puedes verlo en persona en la tienda o pedirnos fotos y video del equipo real por WhatsApp."}},
@@ -94,8 +94,7 @@ header img{height:40px;width:auto}
 header nav{display:flex;gap:22px;margin-left:auto;overflow-x:auto}
 header nav a{color:#e8e8ed;font-size:14px;white-space:nowrap;padding-block:12px}
 header nav a:hover{color:#fff}
-header .btn{min-height:36px;padding:6px 16px;font-size:14px}
-@media(max-width:700px){header nav{display:none}header .btn{margin-left:auto}}
+@media(max-width:700px){header nav{display:none}}
 
 /* hero */
 .hero{background:#ececec;color:#1d1d1f;text-align:center;padding-bottom:0;overflow:hidden}
@@ -142,6 +141,10 @@ header .btn{min-height:36px;padding:6px 16px;font-size:14px}
 .card .p{font-size:22px;font-weight:600;margin-top:auto}
 .card .p small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
 .card .btn{justify-content:center}
+.card .btn.buy{font-size:17px;min-height:48px}
+.card .was{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:400;color:var(--mute);margin-bottom:2px}
+.card .was s{text-decoration-thickness:1.5px}
+.card .off{font-size:13px;font-weight:700;color:#fff;background:var(--hi);border-radius:99px;padding:2px 8px}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
 
 /* case band */
@@ -277,7 +280,6 @@ footer p{margin:0;max-width:70ch}
       <a href="#resenas">Reseñas</a>
       <a href="#visitanos">Visítanos</a>
     </nav>
-    <a class="btn wa" id="headWa" href="https://wa.me/573223820821" target="_blank" rel="noopener">WhatsApp</a>
   </div>
 </header>
 
@@ -289,7 +291,6 @@ footer p{margin:0;max-width:70ch}
     <p class="sub">El más grande. El más potente. Ya disponible en Fusagasugá.</p>
     <div class="ctas">
       <a class="btn" href="#tienda" data-f="iphone">Ver iPhone</a>
-      <a class="btn ghost" id="heroWa" href="https://wa.me/573223820821" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
     </div>
     <div class="ph"><div class="halo" aria-hidden="true"></div><img src="img/hero-colores.png" alt="Cuatro iPhone de espaldas en negro, plata, azul y vino" width="736" height="1104" fetchpriority="high"></div>
   </div>
@@ -338,7 +339,7 @@ footer p{margin:0;max-width:70ch}
     <h2>Comprar es así de fácil.</h2>
     <div class="steps">
       <div><b>Elige</b><p>Escoge el equipo, el color y la capacidad en la tienda de arriba.</p></div>
-      <div><b>Escríbenos</b><p>El botón “Pedir por WhatsApp” nos envía tu pedido listo. Te confirmamos precio y disponibilidad.</p></div>
+      <div><b>Escríbenos</b><p>El botón “Comprar” nos envía tu pedido listo por WhatsApp. Te confirmamos precio y disponibilidad.</p></div>
       <div><b>Recíbelo</b><p>Recógelo en la tienda o acordamos la entrega contigo.</p></div>
       <div><b>Paga con tu iPhone</b><p>Con el <a href="#retoma" style="text-decoration:underline">Plan Retoma</a> entregas tu iPhone actual como parte de pago.</p></div>
     </div>
@@ -410,7 +411,7 @@ footer p{margin:0;max-width:70ch}
   <div class="wrap">
     <h2 style="margin-bottom:20px">Preguntas frecuentes.</h2>
     <details><summary>¿Dónde queda TecStore.OC?</summary><p>Estamos en El Encanto, etapa 9, en Fusagasugá (Cundinamarca). También te atendemos por WhatsApp al 322 382 0821.</p></details>
-    <details><summary>¿Cómo compro un iPhone en TecStore.OC?</summary><p>Elige el equipo, el color y la capacidad en la tienda de esta página y toca “Pedir por WhatsApp”. Te confirmamos precio y disponibilidad, y lo recoges en la tienda o acordamos la entrega contigo.</p></details>
+    <details><summary>¿Cómo compro un iPhone en TecStore.OC?</summary><p>Elige el equipo, el color y la capacidad en la tienda de esta página y toca “Comprar”. Te confirmamos precio y disponibilidad, y lo recoges en la tienda o acordamos la entrega contigo.</p></details>
     <details><summary>¿Cómo funciona el Plan Retoma?</summary><p>Entregas tu iPhone actual como parte de pago de uno nuevo. Llenas el formulario del Plan Retoma, te enviamos una oferta por WhatsApp y, al revisar el equipo en la tienda, descontamos ese valor del precio del nuevo.</p></details>
     <details><summary>¿Qué iPhone reciben en el Plan Retoma?</summary><p>Puedes postular cualquier iPhone. El valor depende del modelo, la capacidad, la salud de la batería y el estado físico. Si tiene la pantalla o el vidrio roto también puedes postularlo y te decimos cuánto vale.</p></details>
     <details><summary>¿Puedo ver el equipo antes de comprarlo?</summary><p>Sí. Puedes verlo en persona en la tienda o pedirnos fotos y video del equipo real por WhatsApp.</p></details>
@@ -452,7 +453,7 @@ footer p{margin:0;max-width:70ch}
 const WA = '573223820821';
 const waLink = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const hello = 'Hola TecStore.OC, vi su página y quiero información.';
-for (const id of ['headWa','heroWa','visitWa','fab']) document.getElementById(id).href = waLink(hello);
+for (const id of ['visitWa','fab']) document.getElementById(id).href = waLink(hello);
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hexOk = h => /^#[0-9a-f]{3,8}$/i.test(h || '') ? h : '#d9d9d9';
@@ -517,8 +518,8 @@ function card(p){
     <p class="d">${esc(p.desc)}</p>
     ${cols.length ? `<div class="opts" role="group" aria-label="Color">${cols.map((c,i) => `<button class="c" data-c="${i}" style="background:${hexOk(c.h)}" aria-label="${esc(c.n)}" aria-pressed="${s.c===i}"></button>`).join('')}</div><p class="cn">${esc(col.n)}</p>` : ''}
     ${opts.length > 1 ? `<div class="opts" role="group" aria-label="Opción">${opts.map((x,i) => `<button class="g" data-k="${i}" aria-pressed="${s.k===i}">${esc(x.n)}</button>`).join('')}</div>` : ''}
-    <div class="p">${cop(o.precio)}<small>${single(o.n) ? '' : esc(o.n)}</small></div>
-    <a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink(msg))}">${out ? 'Preguntar cuándo llega' : 'Pedir por WhatsApp'}</a>
+    <div class="p">${+o.antes > +o.precio ? `<span class="was"><s>${cop(o.antes)}</s><span class="off">-${Math.round((1 - o.precio / o.antes) * 100)}%</span></span>` : ''}${cop(o.precio)}<small>${single(o.n) ? '' : esc(o.n)}</small></div>
+    <a class="btn buy${out ? ' ghost' : ''}" target="_blank" rel="noopener" href="${esc(waLink(msg))}">${out ? 'Avisarme cuando llegue' : 'Comprar'}</a>
   </article>`;
 }
 function render(){
