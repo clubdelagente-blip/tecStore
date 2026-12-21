@@ -118,6 +118,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .srch{position:relative}
 .srch svg{position:absolute;left:12px;top:50%;width:20px;height:20px;translate:0 -50%;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;pointer-events:none}
 .srch input{padding-left:42px}
+.tag.us{background:light-dark(#eef0f3,#2c2c2e);color:var(--ink)}
+#iCond{margin-top:4px}
 .cv{font-size:13px;color:var(--mute);margin:-2px 0 6px}
 .cv b{color:var(--ink)}
 .lst .it{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:center}
@@ -221,6 +223,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <div class="bar2">
     <div class="srch" style="flex:1;max-width:360px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="iq" type="search" placeholder="Buscar producto" aria-label="Buscar producto" style="max-width:none"></div>
     <button class="btn" id="newP" type="button">Agregar producto</button>
+  </div>
+  <div class="per" id="iCond" role="group" aria-label="Filtrar por estado" style="margin-bottom:0">
   </div>
   <div id="editor" hidden class="box"></div>
   <div class="box" style="margin-top:16px">
@@ -407,8 +411,8 @@ $('#vFecha').value = today();
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function fillProd(){
   const cur = $('#vProd').value, q = norm($('#vQ').value).trim();
-  const list = prods.filter(p => !q || q.split(/\s+/).every(w => norm(p.nombre + ' ' + (CAT[p.cat] || '')).includes(w)));
-  $('#vProd').innerHTML = list.length ? list.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} · ${+p.stock} en stock</option>`).join('') : `<option value="">${prods.length ? 'Ningún producto coincide con la búsqueda' : 'No hay productos'}</option>`;
+  const list = prods.filter(p => !q || q.split(/\s+/).every(w => norm(p.nombre + ' ' + (CAT[p.cat] || '') + ' ' + (p.condicion || 'nuevo')).includes(w)));
+  $('#vProd').innerHTML = list.length ? list.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}${p.condicion === 'usado' ? ' (usado)' : ''} · ${+p.stock} en stock</option>`).join('') : `<option value="">${prods.length ? 'Ningún producto coincide con la búsqueda' : 'No hay productos'}</option>`;
   if (list.some(p => p.id === cur)) $('#vProd').value = cur; else fillOpts();
 }
 function fillOpts(){
@@ -450,14 +454,17 @@ $('#vf').addEventListener('submit', async e => {
 
 /* ---------- inventario ---------- */
 const thumb = p => urlOk(p.foto) ? `<div class="th"><img src="${esc(p.foto)}" alt=""></div>` : `<div class="th"><span style="background:${hexOk(p.colores?.[0]?.h || '#d9d9d9')}"></span></div>`;
+let iCond = 'todos';
 function renderInv(){
   const q = $('#iq').value.trim().toLowerCase();
-  const list = prods.filter(p => !q || p.nombre.toLowerCase().includes(q) || (CAT[p.cat] || '').toLowerCase().includes(q));
+  const nU = prods.filter(p => p.condicion === 'usado').length;
+  $('#iCond').innerHTML = [['todos', 'Todos', prods.length], ['nuevo', 'Nuevos', prods.length - nU], ['usado', 'Usados', nU]].map(([k, l, n]) => `<button type="button" data-c="${k}" aria-pressed="${iCond === k}">${l} · ${n}</button>`).join('');
+  const list = prods.filter(p => (iCond === 'todos' || (p.condicion || 'nuevo') === iCond) && (!q || norm(p.nombre + ' ' + (CAT[p.cat] || '')).includes(norm(q))));
   $('#inv tbody').innerHTML = list.length ? list.map(p => {
     const min = Math.min(...(p.opciones || []).map(o => +o.precio || 0));
     return `<tr data-id="${esc(p.id)}">
       <td>${thumb(p)}</td>
-      <td><b>${esc(p.nombre)}</b>${p.auto_trm ? '<span class="tag">TRM</span>' : ''}<br><span class="sub">${esc(CAT[p.cat] || p.cat)} · ${(p.opciones || []).length} ${(p.opciones || []).length === 1 ? 'opción' : 'opciones'}</span></td>
+      <td><b>${esc(p.nombre)}</b>${p.condicion === 'usado' ? '<span class="tag us">Usado</span>' : ''}${p.auto_trm ? '<span class="tag">TRM</span>' : ''}<br><span class="sub">${esc(CAT[p.cat] || p.cat)} · ${(p.opciones || []).length} ${(p.opciones || []).length === 1 ? 'opción' : 'opciones'}</span></td>
       <td class="n">${isFinite(min) ? cop(min) : '—'}</td>
       <td><span class="stk${p.stock <= minS(p) ? ' lowq' : ''}"><button type="button" data-s="-1" aria-label="Quitar uno">−</button><input type="number" inputmode="numeric" value="${+p.stock}" aria-label="Stock de ${esc(p.nombre)}" data-si><button type="button" data-s="1" aria-label="Sumar uno">+</button></span></td>
       <td><button type="button" class="pill${p.activo ? ' on' : ''}" data-a>${p.activo ? 'Visible' : 'Oculto'}</button></td>
@@ -479,9 +486,10 @@ $('#inv').addEventListener('click', async e => {
 });
 $('#inv').addEventListener('change', e => { if ('si' in e.target.dataset){ const p = P(e.target.closest('tr').dataset.id); const n = Math.max(0, Math.floor(+e.target.value || 0)); if (p && n !== p.stock) patchProd(p, {stock: n}); } });
 $('#iq').addEventListener('input', renderInv);
+$('#iCond').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ iCond = b.dataset.c; renderInv(); } });
 
 /* ---------- editor de productos ---------- */
-const blank = () => ({id:null, nombre:'', cat:'iphone', etiqueta:'', descr:'', arte:'phone', foto:'', colores:[{n:'Negro', h:'#2b2b2d'}], opciones:[{n:'128 GB', precio:0, antes:0, costo:0, usd:'', pa:'', pb:''}], stock:0, min:2, orden:prods.length + 1, activo:true, auto_trm:false, margen:'', antes_pct:''});
+const blank = () => ({id:null, nombre:'', cat:'iphone', etiqueta:'', descr:'', arte:'phone', foto:'', colores:[{n:'Negro', h:'#2b2b2d'}], opciones:[{n:'128 GB', precio:0, antes:0, costo:0, usd:'', pa:'', pb:''}], stock:0, min:2, orden:prods.length + 1, activo:true, auto_trm:false, margen:'', antes_pct:'', condicion: iCond === 'usado' ? 'usado' : 'nuevo'});
 const trmHoy = () => +cfg.trm?.valor || 0;
 const redJS = v => { const m = String(cfg.precios?.redondeo ?? '10000'); if (m === '900') return Math.ceil((v + 1000) / 100000) * 100000 - 1000; const s = Math.max(1, +m || 1000); return Math.ceil(v / s) * s; };
 function conv(o){
@@ -506,6 +514,7 @@ function renderEditor(){
     <div class="form">
       <div class="wide"><label for="eNombre">Nombre</label><input id="eNombre" data-k="nombre" value="${esc(ed.nombre)}" placeholder="iPhone 17 Pro"></div>
       <div><label for="eCat">Categoría</label><select id="eCat" data-k="cat">${Object.entries(CAT).map(([k,l]) => `<option value="${k}"${ed.cat === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div><label for="eCond">Estado</label><select id="eCond" data-k="condicion"><option value="nuevo"${ed.condicion !== 'usado' ? ' selected' : ''}>Nuevo</option><option value="usado"${ed.condicion === 'usado' ? ' selected' : ''}>Usado</option></select></div>
       <div><label for="eEtq">Etiqueta (opcional)</label><input id="eEtq" data-k="etiqueta" value="${esc(ed.etiqueta)}" placeholder="Nuevo, Oferta…"></div>
       <div><label for="eStock">Stock</label><input id="eStock" data-k="stock" data-num type="number" min="0" inputmode="numeric" value="${+ed.stock || 0}"></div>
       <div><label for="eMin">Avisar cuando queden</label><input id="eMin" data-k="min" data-num type="number" min="0" inputmode="numeric" value="${+ed.min || 0}"></div>
@@ -622,7 +631,7 @@ $('#editor').addEventListener('click', async e => {
     if (ed.auto_trm && ops.some(o => !o.pa)) return say('Escribe el precio ahora en dólares de cada opción.');
     if (!ed.auto_trm && ops.some(o => o.precio <= 0)) return say('Escribe el precio ahora de cada opción.');
     const id = ed.id || slug(nombre);
-    const prod = {id, nombre, cat: ed.cat, etiqueta: ed.etiqueta.trim(), descr: ed.descr.trim(), arte: ed.arte, foto: urlOk(ed.foto), colores: ed.colores.filter(c => String(c.n).trim()).map(c => ({n: String(c.n).trim(), h: hexOk(c.h)})), opciones: ops.map(o => o.antes > o.precio ? {n: o.n, precio: o.precio, antes: o.antes} : {n: o.n, precio: o.precio}), stock: Math.max(0, Math.floor(+ed.stock || 0)), min: Math.max(0, Math.floor(+ed.min || 0)), orden: +ed.orden || 0, activo: !!ed.activo, auto_trm: !!ed.auto_trm, updated_at: new Date().toISOString()};
+    const prod = {id, nombre, cat: ed.cat, etiqueta: ed.etiqueta.trim(), descr: ed.descr.trim(), arte: ed.arte, foto: urlOk(ed.foto), colores: ed.colores.filter(c => String(c.n).trim()).map(c => ({n: String(c.n).trim(), h: hexOk(c.h)})), opciones: ops.map(o => o.antes > o.precio ? {n: o.n, precio: o.precio, antes: o.antes} : {n: o.n, precio: o.precio}), stock: Math.max(0, Math.floor(+ed.stock || 0)), min: Math.max(0, Math.floor(+ed.min || 0)), orden: +ed.orden || 0, activo: !!ed.activo, auto_trm: !!ed.auto_trm, condicion: ed.condicion === 'usado' ? 'usado' : 'nuevo', updated_at: new Date().toISOString()};
     const cost = {producto_id: id, c: Object.fromEntries(ops.map(o => [o.n, o.costo])), usd: Object.fromEntries(ops.filter(o => o.usd).map(o => [o.n, o.usd])), ...(ed.auto_trm ? {precio_usd: Object.fromEntries(ops.map(o => [o.n, o.pb > o.pa ? {ahora: o.pa, antes: o.pb} : {ahora: o.pa}]))} : {})};
     b.disabled = true;
     const r1 = await sb.from('productos').upsert(prod);

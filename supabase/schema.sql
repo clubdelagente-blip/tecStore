@@ -31,6 +31,7 @@ create table if not exists public.productos (
   orden int not null default 0,
   activo boolean not null default true,
   auto_trm boolean not null default false,
+  condicion text not null default 'nuevo' check (condicion in ('nuevo', 'usado')),
   updated_at timestamptz not null default now()
 );
 alter table public.productos enable row level security;

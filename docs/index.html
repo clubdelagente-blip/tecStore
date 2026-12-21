@@ -128,7 +128,8 @@ header nav a:hover{color:#fff}
 .card{background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px}
 .card .art{height:190px;display:grid;place-items:center;border-radius:16px;background:var(--soft)}
 .card .art svg{height:160px;width:auto}
-.card .tag{font-size:13px;color:#bf4800;font-weight:600;min-height:18px}
+.card .tag{font-size:13px;color:#bf4800;font-weight:600;min-height:18px;display:flex;gap:8px;align-items:center}
+.card .tag .usd{color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-weight:600}
 .card h3{font-size:22px}
 .card .d{color:var(--mute);font-size:15px;margin:0}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
@@ -495,7 +496,7 @@ let P = [
   {id:'airtag', cat:'acc', etiqueta:'', nombre:'AirTag', desc:'Encuentra tus llaves, maleta o billetera desde el iPhone.', arte:'tag', colores:[], opciones:[O('1 unidad',159000),O('Pack x4',529000)]}
 ];
 
-const F = [['all','Todo'],['iphone','iPhone'],['audio','AirPods'],['watch','Watch'],['acc','Accesorios']];
+const F = [['all','Todo'],['iphone','iPhone'],['audio','AirPods'],['watch','Watch'],['acc','Accesorios'],['usado','Usados']];
 const sel = {};
 let filter = 'all';
 const tabs = document.getElementById('tabs'), grid = document.getElementById('grid');
@@ -509,11 +510,12 @@ function card(p){
   const col = cols[s.c], o = opts[s.k] || {n:'', precio:0}, hex = hexOk(col?.h);
   const out = typeof p.stock === 'number' && p.stock <= 0;
   const art = /^https:\/\//.test(p.foto || '') ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : (ART[p.arte] || phone)(hex);
-  const what = `${p.nombre}${single(o.n) ? '' : ' ' + o.n}${col ? ' color ' + col.n : ''}`;
+  const used = p.condicion === 'usado';
+  const what = `${p.nombre}${used ? ' (usado)' : ''}${single(o.n) ? '' : ' ' + o.n}${col ? ' color ' + col.n : ''}`;
   const msg = out ? `Hola TecStore.OC, ¿cuándo les llega ${what}?` : `Hola TecStore.OC, quiero pedir: ${what} (${cop(o.precio)}). ¿Está disponible?`;
   return `<article class="card${out ? ' out' : ''}" data-id="${esc(p.id)}">
     <div class="art">${art}</div>
-    <div class="tag">${out ? 'Agotado' : esc(p.etiqueta)}</div>
+    <div class="tag">${used ? '<span class="usd">Usado</span>' : ''}${out ? 'Agotado' : esc(p.etiqueta)}</div>
     <h3>${esc(p.nombre)}</h3>
     <p class="d">${esc(p.desc)}</p>
     ${cols.length ? `<div class="opts" role="group" aria-label="Color">${cols.map((c,i) => `<button class="c" data-c="${i}" style="background:${hexOk(c.h)}" aria-label="${esc(c.n)}" aria-pressed="${s.c===i}"></button>`).join('')}</div><p class="cn">${esc(col.n)}</p>` : ''}
@@ -523,8 +525,8 @@ function card(p){
   </article>`;
 }
 function render(){
-  tabs.innerHTML = F.map(([k,l]) => `<button data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
-  const list = P.filter(p => filter==='all' || p.cat===filter);
+  tabs.innerHTML = F.filter(([k]) => k !== 'usado' || P.some(p => p.condicion === 'usado')).map(([k,l]) => `<button data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const list = P.filter(p => filter==='all' || (filter==='usado' ? p.condicion==='usado' : p.cat===filter));
   grid.innerHTML = list.length ? list.map(card).join('') : '<p class="d">Pronto tendremos productos en esta sección.</p>';
 }
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b){ filter = b.dataset.f; render(); } });
