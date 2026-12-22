@@ -34,3 +34,9 @@ Los datos (productos, inventario, ventas, costos) y las fotos se guardan en Supa
 
 ### Notas
 - GitHub desactiva las tareas programadas de repositorios públicos sin actividad en 60 días. La tarea de la TRM guarda `docs/trm.json` cada día para mantenerlo activo; si aun así se desactiva, GitHub avisa por correo y se reactiva desde Actions.
+
+## Seguridad
+
+- El código de la tienda está en `docs/tienda.js` y el del panel en `docs/panel/panel.js`. La página bloquea scripts escritos dentro del HTML.
+- Al cambiar uno de esos archivos, sube el número `?v=` en el HTML que lo carga, para que los navegadores no usen la versión vieja.
+- `supabase/seguridad.sql`: límites de envíos, límites de fotos y revisión de accesos. Se ejecuta después de los demás SQL.
