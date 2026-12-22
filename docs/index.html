@@ -459,6 +459,8 @@ const hello = 'Hola TecStore.OC, vi su página y quiero información.';
   const ui = () => { const on = !v.muted; b.setAttribute('aria-pressed', on); b.querySelector('.i').innerHTML = on ? ON : OFF; b.querySelector('.t').textContent = on ? 'Silenciar' : 'Activar sonido'; };
   b.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted){ v.currentTime = 0; v.volume = 1; } v.play().catch(() => {}); ui(); });
   v.addEventListener('volumechange', ui);
+  // Al salir de pantalla se silencia y se pausa; al volver sigue en silencio
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else { v.muted = true; v.pause(); } }, {threshold: .25}).observe(v);
 }
 for (const id of ['visitWa','fab']) document.getElementById(id).href = waLink(hello);
 
