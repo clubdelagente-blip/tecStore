@@ -570,7 +570,7 @@ const rt = id => document.getElementById(id);
 rt('rtModelo').innerHTML = '<option value="">Elige el modelo</option>' + MODELOS.map(m => `<option>${m}</option>`).join('');
 function fillInteres(){
   const cur = rt('rtInt').value;
-  rt('rtInt').innerHTML = '<option value="">Aún no sé</option>' + P.filter(p => p.cat === 'iphone').map(p => `<option>${esc(p.nombre)}</option>`).join('');
+  rt('rtInt').innerHTML = '<option value="">Aún no sé</option>' + [...new Map(P.filter(p => p.cat === 'iphone').map(p => { const n = p.nombre.trim() + (p.condicion === 'usado' ? ' (usado)' : ''); return [n.toLowerCase(), n]; })).values()].map(n => `<option>${esc(n)}</option>`).join('');
   rt('rtInt').value = cur;
 }
 fillInteres();
