@@ -153,6 +153,35 @@ function renderResumen(){
 }
 $('#per').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ periodo = b.dataset.p; renderResumen(); } });
 
+/* ---------- copia de seguridad ---------- */
+const COPIA = {productos:'id', costos:'producto_id', ventas:'id', config:'clave', retomas:'id', resenas:'id'};
+// Trae la tabla completa por partes: la base de datos entrega un máximo de filas por consulta
+async function tablaCompleta(t, llave){
+  const filas = [];
+  for (;;){
+    const { data, error, count } = await sb.from(t).select('*', {count:'exact'}).order(llave).range(filas.length, filas.length + 999);
+    if (error) throw error;
+    filas.push(...data);
+    if (filas.length >= count) return filas;
+    if (!data.length) throw new Error('La tabla ' + t + ' llegó incompleta');
+  }
+}
+const cpUlt = () => { let f = ''; try { f = localStorage.getItem('ts_copia') || ''; } catch {} $('#cpM').className = 'msg'; $('#cpM').textContent = f ? 'Última copia en este dispositivo: ' + new Date(f).toLocaleString('es-CO', {dateStyle:'long', timeStyle:'short'}) : 'Aún no has descargado una copia en este dispositivo.'; };
+cpUlt();
+$('#cpB').addEventListener('click', async () => {
+  const m = $('#cpM'); $('#cpB').disabled = true; m.className = 'msg'; m.textContent = 'Preparando la copia…';
+  try {
+    const nombres = Object.keys(COPIA), datos = await Promise.all(nombres.map(t => tablaCompleta(t, COPIA[t])));
+    const tablas = Object.fromEntries(nombres.map((t, i) => [t, datos[i]])), fecha = new Date().toISOString();
+    const url = URL.createObjectURL(new Blob([JSON.stringify({tienda:'TecStore.OC', fecha, tablas}, null, 2)], {type:'application/json'}));
+    const a = document.createElement('a'); a.href = url; a.download = 'tecstore-copia-' + today() + '.json';
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    try { localStorage.setItem('ts_copia', fecha); } catch {}
+    m.className = 'msg ok'; m.textContent = `Copia lista: ${tablas.productos.length} productos, ${tablas.ventas.length} ventas, ${tablas.retomas.length} retomas y ${tablas.resenas.length} reseñas.`;
+  } catch (err) { m.className = 'msg err'; m.textContent = 'No se pudo hacer la copia: ' + errMsg(err); }
+  finally { $('#cpB').disabled = false; }
+});
+
 /* ---------- registrar venta ---------- */
 $('#vMet').innerHTML = METODOS.map(m => `<option>${m}</option>`).join('');
 $('#vFecha').value = today();
