@@ -88,14 +88,19 @@ async function enter(){
   show('app'); go(location.hash.slice(1) || 'resumen'); st('Cargando…');
   await loadAll();
 }
+// Tabla completa, de lo más nuevo a lo más viejo, para que los totales no se queden cortos
+const todas = async (t, f) => {
+  try { return {data: (await tablaCompleta(t, 'id')).sort((a, b) => a[f] < b[f] ? 1 : a[f] > b[f] ? -1 : 0)}; }
+  catch (error) { return {error}; }
+};
 async function loadAll(){
   const [p, c, v, k, rt, rv] = await Promise.all([
     sb.from('productos').select('*').order('orden'),
     sb.from('costos').select('*'),
-    sb.from('ventas').select('*').order('ts', {ascending:false}).limit(1000),
+    todas('ventas', 'ts'),
     sb.from('config').select('*'),
-    sb.from('retomas').select('*').order('creada', {ascending:false}).limit(500),
-    sb.from('resenas').select('*').order('creada', {ascending:false}).limit(500)
+    todas('retomas', 'creada'),
+    todas('resenas', 'creada')
   ]);
   retomas = rt.error ? [] : rt.data; resenas = rv.error ? [] : rv.data;
   const err = p.error || c.error || v.error || k.error;
@@ -422,10 +427,13 @@ $('#editor').addEventListener('click', async e => {
 
 /* ---------- ventas ---------- */
 const vRow = v => [v.fecha, v.producto + (v.opcion && !/^[ÚU]nic/i.test(v.opcion) ? ' ' + v.opcion : '') + (v.color ? ' · ' + v.color : ''), v.cantidad, v.total, v.ganancia, v.metodo, v.cliente];
+const VPAG = 200; let vMax = VPAG;
 function renderVentas(){
   const q = $('#sq').value.trim().toLowerCase();
   const list = ventas.filter(v => !q || [v.producto, v.cliente, v.metodo, v.nota, v.color].join(' ').toLowerCase().includes(q));
-  $('#vt tbody').innerHTML = list.length ? list.map(v => `<tr data-id="${esc(v.id)}">
+  $('#vMasD').hidden = list.length <= vMax;
+  $('#vMasT').textContent = `Mostrando ${Math.min(vMax, list.length).toLocaleString('es-CO')} de ${list.length.toLocaleString('es-CO')} ventas`;
+  $('#vt tbody').innerHTML = list.length ? list.slice(0, vMax).map(v => `<tr data-id="${esc(v.id)}">
     <td>${esc(v.fecha)}</td>
     <td><b>${esc(v.producto)}</b><br><span class="sub">${esc([v.opcion, v.color].filter(Boolean).join(' · '))}${v.nota ? ' · ' + esc(v.nota) : ''}</span></td>
     <td class="n">${+v.cantidad}</td><td class="n">${cop(v.total)}</td><td class="n up">${cop(v.ganancia)}</td>
@@ -433,7 +441,8 @@ function renderVentas(){
     <td><button type="button" class="btn danger sm" data-d>${armed[v.id] ? 'Confirmar' : 'Anular'}</button></td>
   </tr>`).join('') : `<tr><td colspan="8" class="empty">${ventas.length ? 'Ninguna venta coincide.' : 'Aún no hay ventas. Regístralas en “Registrar venta”.'}</td></tr>`;
 }
-$('#sq').addEventListener('input', renderVentas);
+$('#sq').addEventListener('input', () => { vMax = VPAG; renderVentas(); });
+$('#vMas').addEventListener('click', () => { vMax += VPAG; renderVentas(); });
 $('#vt').addEventListener('click', async e => {
   const b = e.target.closest('button[data-d]'); if (!b) return;
   const id = b.closest('tr').dataset.id;
