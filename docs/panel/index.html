@@ -52,6 +52,7 @@ main{max-width:1320px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 
 .login{max-width:420px;margin:8vh auto;display:grid;gap:14px}
 .login .box{padding:28px}
+.lnk{display:block;margin:12px auto 0;padding:10px;background:none;border:0;color:var(--mute);font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .login h1{font-size:28px;margin-bottom:6px}
 
 .per{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
@@ -181,6 +182,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <div style="margin-bottom:14px"><label for="lEmail">Correo</label><input id="lEmail" type="email" autocomplete="username" required></div>
       <div style="margin-bottom:18px"><label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required></div>
       <button class="btn" id="lBtn" type="submit" style="width:100%">Entrar</button>
+      <button class="lnk" id="lOlv" type="button">¿Olvidaste tu contraseña?</button>
       <p class="msg" id="lMsg" role="status"></p>
     </form>
   </div>
@@ -304,7 +306,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <h2 id="pwT">Cambiar contraseña</h2>
   <form id="pwF" novalidate>
     <input id="pwU" type="email" autocomplete="username" hidden>
-    <div><label for="pwA">Contraseña actual</label><input id="pwA" type="password" autocomplete="current-password" required></div>
+    <div id="pwAD"><label for="pwA">Contraseña actual</label><input id="pwA" type="password" autocomplete="current-password" required></div>
     <div><label for="pwN">Contraseña nueva (mínimo 10 caracteres)</label><input id="pwN" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></div>
     <div><label for="pwR">Repite la contraseña nueva</label><input id="pwR" type="password" autocomplete="new-password" maxlength="72" required></div>
     <button class="btn" id="pwB" type="submit">Guardar</button>
@@ -315,6 +317,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
 <script src="../config.js"></script>
 <script src="supabase-2.49.4.js"></script>
-<script src="panel.js?v=3"></script>
+<script src="panel.js?v=4"></script>
 </body>
 </html>

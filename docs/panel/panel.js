@@ -36,10 +36,29 @@ function show(view){ $('#v-login').hidden = view !== 'login'; $('#app').hidden =
 async function boot(){
   const c = window.TS_CONFIG || {};
   if (!c.url || !c.key || !window.supabase){ show('login'); $('#lMsg').textContent = 'Falta configurar la conexión con la base de datos (config.js).'; $('#lMsg').className = 'msg err'; $('#lBtn').disabled = true; return; }
+  // El enlace del correo trae sus datos en la dirección; se miran antes de que la librería los borre
+  const h = new URLSearchParams(location.hash.slice(1)), rec = h.get('type') === 'recovery', roto = h.has('error_code') || h.has('error');
   sb = window.supabase.createClient(c.url, c.key);
   const { data } = await sb.auth.getSession();
+  if (roto || (rec && !data.session)){
+    history.replaceState(null, '', location.pathname); show('login');
+    $('#lMsg').className = 'msg err'; $('#lMsg').textContent = 'El enlace venció o ya se usó. Pide uno nuevo en “¿Olvidaste tu contraseña?”.';
+    return;
+  }
+  if (rec){ show('login'); return pwAbrir(true, data.session); }
   data.session ? enter() : show('login');
 }
+$('#lOlv').addEventListener('click', async () => {
+  const m = $('#lMsg'), email = $('#lEmail').value.trim();
+  const di = (t, c) => { m.className = 'msg ' + c; m.textContent = t; };
+  if (!email || !$('#lEmail').checkValidity()){ di('Escribe arriba tu correo y vuelve a tocar “¿Olvidaste tu contraseña?”.', 'err'); return $('#lEmail').focus(); }
+  $('#lOlv').disabled = true; di('Enviando…', '');
+  let error = null;
+  try { ({ error } = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname})); } catch (err) { error = err; }
+  $('#lOlv').disabled = false;
+  if (error) return di(error.status === 429 ? 'Ya se pidieron varios enlaces. Espera un rato e inténtalo de nuevo.' : 'No se pudo enviar el correo. Inténtalo más tarde.', 'err');
+  di('Si ese correo tiene cuenta, te llegará un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.', 'ok');
+});
 $('#lf').addEventListener('submit', async e => {
   e.preventDefault();
   const m = $('#lMsg'); m.className = 'msg'; m.textContent = 'Entrando…'; $('#lBtn').disabled = true;
@@ -53,29 +72,38 @@ $('#out').addEventListener('click', async () => { await sb.auth.signOut({scope: 
 
 /* ---------- cambiar contraseña ---------- */
 const pwSay = (t, c) => { $('#pwM').textContent = t; $('#pwM').className = 'msg ' + (c || ''); };
-$('#pw').addEventListener('click', async () => {
-  $('#pwF').reset(); pwSay('');
-  const { data } = await sb.auth.getSession();
-  $('#pwU').value = data.session?.user?.email || '';
+let pwRec = false; // true: llegó desde el enlace del correo, no se pide la contraseña actual
+function pwAbrir(rec, session){
+  pwRec = rec; $('#pwF').reset(); pwSay('');
+  $('#pwU').value = session?.user?.email || '';
+  $('#pwAD').hidden = rec; $('#pwT').textContent = rec ? 'Crea tu contraseña nueva' : 'Cambiar contraseña'; $('#pwX').textContent = rec ? 'Cancelar' : 'Cerrar';
   $('#pwD').showModal();
-});
+}
+$('#pw').addEventListener('click', async () => { const { data } = await sb.auth.getSession(); pwAbrir(false, data.session); });
 $('#pwX').addEventListener('click', () => $('#pwD').close());
-$('#pwD').addEventListener('close', () => $('#pwF').reset());
+$('#pwD').addEventListener('close', async () => {
+  $('#pwF').reset();
+  if (!pwRec) return;
+  // Cerró sin crear la contraseña: el enlace no debe dejar el panel abierto
+  pwRec = false; await sb.auth.signOut({scope: 'local'});
+  $('#lMsg').className = 'msg'; $('#lMsg').textContent = 'No se cambió la contraseña.';
+});
 $('#pwF').addEventListener('submit', async e => {
   e.preventDefault();
   const a = $('#pwA').value, n = $('#pwN').value, email = $('#pwU').value;
-  if (!a) return pwSay('Escribe tu contraseña actual.', 'err');
+  if (!pwRec && !a) return pwSay('Escribe tu contraseña actual.', 'err');
   if (n.length < 10) return pwSay('La nueva debe tener al menos 10 caracteres.', 'err');
   if (n !== $('#pwR').value) return pwSay('Las dos contraseñas nuevas no coinciden.', 'err');
   if (n === a) return pwSay('La nueva debe ser distinta de la actual.', 'err');
   $('#pwB').disabled = true; pwSay('Guardando…');
   try {
     // Entrar de nuevo comprueba la contraseña actual, por si alguien encontró el panel abierto
-    const { error: e1 } = await sb.auth.signInWithPassword({email, password: a});
+    const { error: e1 } = pwRec ? {} : await sb.auth.signInWithPassword({email, password: a});
     if (e1) return pwSay(e1.code === 'invalid_credentials' ? 'La contraseña actual no es correcta.' : 'No se pudo comprobar la contraseña actual. Inténtalo más tarde.', 'err');
-    const { error: e2 } = await sb.auth.updateUser({password: n, current_password: a});
-    if (e2) return pwSay(e2.code === 'weak_password' ? 'Esa contraseña es muy débil. Combina mayúsculas, minúsculas, números y símbolos.' : 'No se pudo cambiar: ' + errMsg(e2), 'err');
+    const { error: e2 } = await sb.auth.updateUser(pwRec ? {password: n} : {password: n, current_password: a});
+    if (e2) return pwSay(e2.code === 'same_password' ? 'La nueva debe ser distinta de la que ya tenías.' : e2.code === 'weak_password' ? 'Esa contraseña es muy débil. Combina mayúsculas, minúsculas, números y símbolos.' : 'No se pudo cambiar: ' + errMsg(e2), 'err');
     const { error: e3 } = await sb.auth.signOut({scope: 'others'});
+    if (pwRec){ pwRec = false; $('#pwD').close(); $('#lMsg').textContent = ''; await enter(); return; }
     $('#pwF').reset(); $('#pwU').value = email;
     pwSay(e3 ? 'Contraseña cambiada, pero no se pudieron cerrar las sesiones de otros dispositivos.' : 'Contraseña cambiada. Se cerró la sesión en tus otros dispositivos.', 'ok');
   } catch { pwSay('No hay conexión. Comprueba si la contraseña cambió antes de intentarlo de nuevo.', 'err'); }
