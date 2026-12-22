@@ -105,6 +105,9 @@ header nav a:hover{color:#fff}
 .hero .btn{background:#1d1d1f;color:#fff}.hero .ctas .ghost{background:transparent;color:#1d1d1f;border-color:#1d1d1f}
 .hero h1 span{display:inline-block}
 .hero .ph{position:relative;margin:28px auto 64px;width:min(380px,78%)}
+.hero .snd{position:absolute;z-index:2;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;border-radius:99px;background:rgba(20,20,22,.6);color:#fff;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .2s}
+.hero .snd:hover{background:rgba(20,20,22,.82)}
+.hero .snd svg{display:block}
 .hero video.hv{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:clamp(28px,4vw,44px);background:#0b0d12;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
 .hero .halo{position:absolute;inset:8% -12% 20%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));filter:blur(10px);z-index:0}
 .hero img{position:relative;z-index:1;margin:0 auto;width:100%;height:auto;mask-image:linear-gradient(#000 82%,transparent);-webkit-mask-image:linear-gradient(#000 82%,transparent)}
@@ -293,7 +296,7 @@ footer p{margin:0;max-width:70ch}
     <div class="ctas">
       <a class="btn" href="#tienda" data-f="iphone">Ver iPhone</a>
     </div>
-    <div class="ph"><div class="halo" aria-hidden="true"></div><video class="hv" src="img/hero-18promax.mp4" poster="img/hero-18promax.jpg" width="720" height="1280" autoplay muted loop playsinline preload="auto" aria-label="Video del iPhone 18 Pro Max: acercamiento a sus cámaras"></video></div>
+    <div class="ph"><div class="halo" aria-hidden="true"></div><video class="hv" src="img/hero-18promax.mp4" poster="img/hero-18promax.jpg" width="720" height="1280" autoplay muted loop playsinline preload="auto" aria-label="Video del iPhone 18 Pro Max"></video><button class="snd" id="snd" type="button" aria-pressed="false"><span class="i"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="t">Activar sonido</span></button></div>
   </div>
 </section>
 
@@ -451,6 +454,12 @@ footer p{margin:0;max-width:70ch}
 const WA = '573223820821';
 const waLink = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const hello = 'Hola TecStore.OC, vi su página y quiero información.';
+{ const v = document.querySelector('video.hv'), b = document.getElementById('snd');
+  const ON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>', OFF = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const ui = () => { const on = !v.muted; b.setAttribute('aria-pressed', on); b.querySelector('.i').innerHTML = on ? ON : OFF; b.querySelector('.t').textContent = on ? 'Silenciar' : 'Activar sonido'; };
+  b.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted){ v.currentTime = 0; v.volume = 1; } v.play().catch(() => {}); ui(); });
+  v.addEventListener('volumechange', ui);
+}
 for (const id of ['visitWa','fab']) document.getElementById(id).href = waLink(hello);
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
